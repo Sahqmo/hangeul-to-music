@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>한글 → 음악</title>
+<title>글가락</title>
 <script>
   /* 첫 화면이 깜빡이지 않도록 렌더링 전에 테마를 정한다: 저장된 선택 → 없으면 OS 설정 */
   (function () {
@@ -18,13 +18,79 @@
 </head>
 <body>
 
-<button id="themeToggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
+<div class="app">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">♪</div>
+    <h1>글가락</h1>
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label class="field-label" for="timbre">음색</label>
+      <select id="timbre">
+        <option value="piano" selected>피아노 (샘플)</option>
+        <option value="sine">Sine (사인파)</option>
+        <option value="triangle">Triangle (삼각파)</option>
+        <option value="sawtooth">Saw (톱니파)</option>
+        <option value="square">Square (사각파)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="root">키(으뜸음)</label>
+      <select id="root"></select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="scale">스케일</label>
+      <select id="scale"></select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="rhythm">리듬</label>
+      <select id="rhythm">
+        <option value="none">없음</option>
+        <option value="metronome">메트로놈</option>
+        <option value="drums8">8비트 드럼</option>
+      </select>
+    </div>
+    <div class="field narrow">
+      <label class="field-label" for="grid" title="~ 기호를 쓰면 앞 음이 이 간격의 다음 선까지 이어집니다">~ 정렬</label>
+      <select id="grid">
+        <option value="0.5">8분음표</option>
+        <option value="1" selected>4분음표</option>
+        <option value="2">2분음표</option>
+        <option value="4">마디(4박)</option>
+      </select>
+    </div>
+    <div class="field slider">
+      <label class="field-label" for="bpm">템포 <span><span class="val" id="bpmOut">120</span> BPM</span></label>
+      <input type="range" id="bpm" min="40" max="240" value="120">
+    </div>
+    <div class="field slider">
+      <label class="field-label" for="vol">볼륨 <span class="val" id="volOut">70%</span></label>
+      <input type="range" id="vol" min="0" max="100" value="70">
+    </div>
+  </div>
+
+  <div class="topbar-end">
+    <div class="actions">
+      <button id="play" class="btn primary" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+        <span id="playLabel">재생</span>
+      </button>
+      <button id="stop" class="btn ghost" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+        정지
+      </button>
+    </div>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
   <svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
   <svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
 </button>
+  </div>
+</header>
 
-<div class="layout">
-
+<div class="workspace">
 <aside class="rules" aria-label="변환 규칙">
   <h2>변환 규칙</h2>
   <p class="rule-lead">한 글자(음절) = 음 하나. 초성이 높이, 중성이 길이를 정하고, 종성이 옥타브를 옮기거나 코드를 붙입니다.</p>
@@ -53,13 +119,14 @@
   <p style="margin-top:0">모음을 <b>핵모음 + 변형</b>으로 나눠 길이를 정합니다. 입이 크게 벌어질수록 길고, 소리가 더 움직일수록 변형이 붙습니다.</p>
   <table>
     <tbody>
-      <tr><th>① 핵모음<br><small>기본 길이</small></th><td>ㅣ ㅜ = 16분 · ㅡ ㅗ = 8분<br>ㅓ = 4분 · ㅏ = 2분</td></tr>
+      <tr><th>① 핵모음<br><small>기본 길이</small></th><td>ㅣ ㅜ = 32분 · ㅡ ㅗ = 16분<br>ㅓ = 8분 · ㅏ = 4분</td></tr>
       <tr><th>② ㅣ로 끝남<br><small>ㅐ ㅔ ㅚ ㅟ ㅢ</small></th><td>한 단계 긴 음표 (×2)</td></tr>
       <tr><th>③ y 반모음<br><small>ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ</small></th><td><b>점음표</b> (×1.5)</td></tr>
       <tr><th>④ w 반모음<br><small>ㅘ ㅝ ㅙ ㅞ</small></th><td>ㅗ/ㅜ 길이의 <b>셋잇단음표</b> (×⅔)</td></tr>
     </tbody>
   </table>
-  <p>예) ㅓ=4분 → ㅔ=2분(②), ㅕ=점4분(③), ㅏ=2분 → ㅒ=점온음표(②+③).</p>
+  <p>예) ㅓ=8분 → ㅔ=4분(②), ㅕ=점8분(③), ㅏ=4분 → ㅒ=점2분(②+③).</p>
+  <p><b>온음표</b>는 모음으로 만들지 않습니다. 가장 긴 ㅐ(2분음표) 뒤에 <b>~~</b>를 붙입니다(2박 + 1박 + 1박 = 4박, 정렬 단위가 4분음표일 때).</p>
   <table id="vowelTable">
     <thead><tr><th>음표</th><th>모음</th><th>박</th></tr></thead>
     <tbody></tbody>
@@ -89,6 +156,7 @@
       <tr><th>.</th><td>으뜸음(1도)으로 해소 + 1박 쉼</td></tr>
       <tr><th>?</th><td>직전 음을 한 칸 올림</td></tr>
       <tr><th>!</th><td>직전 음에 강세</td></tr>
+      <tr><th>~</th><td>직전 음을 <b>다음 그리드 선까지 늘려서</b> 다음 글자가 그리드에 맞춰 시작하게 함. 이미 그리드 위에서 끝났다면 <b>한 칸 더</b> 늘어나므로, 겹쳐 쓰면(~~) 한 칸씩 계속 늘어남. 그리드 간격은 위쪽 "~ 정렬"에서 정함</td></tr>
       <tr><th>영문·숫자</th><td>값 % 7 로 도수 지정 (0.5박)</td></tr>
       <tr><th>ㅋㅋㅋ ㅠㅠ</th><td>자모 단독 입력도 연주</td></tr>
     </tbody>
@@ -104,65 +172,18 @@
   <p>멜로디는 첫 박에서 시작하고, 반주는 마지막 마디가 끝날 때까지 이어집니다.</p>
 </aside>
 
-<main>
-  <header class="hero">
-    <div class="logo" aria-hidden="true">♪</div>
-    <div>
-      <h1>한글 → 음악</h1>
-      <p class="sub">문장을 쓰면 자모의 소리가 멜로디가 됩니다.</p>
-    </div>
-  </header>
-
-  <section class="card input-card">
-    <label class="field-label" for="text">문장</label>
-    <textarea id="text" rows="2" spellcheck="false" placeholder="여기에 한글 문장을 입력하세요">안녕하세요 반갑습니다.</textarea>
-  </section>
-
-  <section class="card controls">
-    <div class="field">
-      <label class="field-label" for="root">키(으뜸음)</label>
-      <select id="root"></select>
-    </div>
-    <div class="field">
-      <label class="field-label" for="scale">스케일</label>
-      <select id="scale"></select>
-    </div>
-    <div class="field">
-      <label class="field-label" for="rhythm">리듬</label>
-      <select id="rhythm">
-        <option value="none">없음</option>
-        <option value="metronome">메트로놈</option>
-        <option value="drums8">8비트 드럼</option>
-      </select>
-    </div>
-    <div class="field">
-      <label class="field-label" for="bpm">템포 <span><span class="val" id="bpmOut">120</span> BPM</span></label>
-      <input type="range" id="bpm" min="40" max="240" value="120">
-    </div>
-    <div class="field">
-      <label class="field-label" for="vol">볼륨 <span class="val" id="volOut">70%</span></label>
-      <input type="range" id="vol" min="0" max="100" value="70">
-    </div>
-  </section>
-
-  <div class="actions">
-    <button id="play" class="btn primary" type="button">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
-      <span id="playLabel">재생</span>
-    </button>
-    <button id="stop" class="btn ghost" type="button">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
-      정지
-    </button>
+<main class="editor">
+  <label class="sr-only" for="text">문장</label>
+  <textarea id="text" spellcheck="false" placeholder="여기에 한글 문장을 입력하세요">안녕하세요 반갑습니다.</textarea>
+  <div class="editor-foot">
+    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
+    <span>피아노 음원: Salamander Grand Piano (Alexander Holm), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
   </div>
+</main>
+</div>
 
-  <section id="viewCard" class="card" hidden>
-    <div class="card-head"><h2 class="card-title">글자별 변환</h2></div>
-    <div id="view" aria-live="polite"></div>
-  </section>
-
-  <section id="rollWrap" class="card" hidden>
-    <div class="card-head"><h2 class="card-title">피아노 롤</h2></div>
+<footer id="dock" class="dock" hidden>
+  <section id="rollWrap" aria-label="피아노 롤" hidden>
     <div class="roll">
       <canvas id="rollGutter" class="gutter"></canvas>
       <div class="scroll" id="rollScroll">
@@ -182,59 +203,121 @@
     </div>
   </section>
 
-  <p class="hint">글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</p>
+  <section id="viewCard" aria-label="글자별 변환" hidden>
+    <div id="view" aria-live="polite"></div>
+  </section>
+</footer>
 
-</main>
 </div>
 
 <script src="mapping.js"></script>
+<script src="samples.js" async></script>
 <script>
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const el = { text: $('text'), root: $('root'), scale: $('scale'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
+  const el = { text: $('text'), root: $('root'), scale: $('scale'), grid: $('grid'), timbre: $('timbre'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
                vol: $('vol'), volOut: $('volOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
-               view: $('view'), viewCard: $('viewCard'), theme: $('themeToggle') };
+               view: $('view'), viewCard: $('viewCard'), dock: $('dock'), theme: $('themeToggle') };
 
   /* ───────────── 악기 ─────────────
-   * 나중에 피아노 샘플로 바꿀 때는 이 함수(사인파 악기)와 같은 모양의
-   * playNote(ctx, dest, note)를 만들어 `instrument`에 넣으면 된다.
+   * 악기 = playNote(ctx, dest, note) 함수. 반환값은 정지할 때 호출할 stop() 함수.
    *   note = { freq, t(시작 초), dur(초), vel(0~1), shape, glideFrom(Hz|null) }
-   * 반환값: 정지할 때 호출할 stop() 함수
+   * 음색 선택(#timbre)에 따라 instruments 에서 하나를 고른다.
    */
-  function sineInstrument(ctx, dest, n) {
-    const osc = ctx.createOscillator();
+  function oscInstrument(type, gain) {          // gain: 파형마다 다른 배음 양에 맞춘 음량 보정
+    return function (ctx, dest, n) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+
+      const sounding = n.shape === 'staccato' ? n.dur * 0.5 : n.dur;
+      const t = n.t, end = t + sounding;
+      const atk = Math.min(0.012, sounding * 0.3);          // 클릭 노이즈 방지용 짧은 어택
+      const rel = Math.min(0.05, sounding * 0.3);           // 끝에서 짧게 줄이는 릴리즈
+      const relStart = end - rel;
+      const peak = gain * n.vel;
+      const level = { normal: 0.7, staccato: 0.7, decay: 0.35, fade: 0.02, ring: 0.4 }[n.shape] ?? 0.7;
+
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + atk);
+      if (n.shape === 'ring') g.gain.setValueAtTime(peak, t + atk + (relStart - t - atk) * 0.5);  // 절반은 그대로 유지
+      g.gain.exponentialRampToValueAtTime(Math.max(peak * level, 0.0001), relStart);
+      g.gain.linearRampToValueAtTime(0.0001, end);
+
+      if (n.glideFrom) {
+        osc.frequency.setValueAtTime(n.glideFrom, t);
+        osc.frequency.exponentialRampToValueAtTime(n.freq, t + Math.min(sounding * 0.35, 0.15));
+      } else {
+        osc.frequency.setValueAtTime(n.freq, t);
+      }
+
+      osc.connect(g); g.connect(dest);
+      osc.start(t);
+      osc.stop(end + 0.02);
+      osc.onended = () => { osc.disconnect(); g.disconnect(); };
+      return () => { try { osc.stop(); } catch (e) {} };
+    };
+  }
+
+  /* 피아노: 샘플(samples.js, 단3도 간격 21개)에서 가장 가까운 것을 골라 재생 속도로 음높이를 맞춘다.
+   * 샘플은 자연 감쇠하므로, 소리 나는 길이가 끝나면 짧은 릴리즈로 닫는다. */
+  let pianoBuf = null, pianoLoading = null;     // pianoBuf: [{ midi, buf }] 오름차순
+  function loadPiano() {
+    if (pianoBuf) return Promise.resolve();
+    if (pianoLoading) return pianoLoading;
+    const ready = window.PIANO_SAMPLES ? Promise.resolve() : new Promise((res, rej) => {   // async 스크립트가 아직 안 끝났으면 기다림
+      const s = document.querySelector('script[src="samples.js"]');
+      if (!s) return rej(new Error('samples.js 없음'));
+      s.addEventListener('load', res);
+      s.addEventListener('error', () => rej(new Error('samples.js 로드 실패')));
+    });
+    pianoLoading = ready.then(() => Promise.all(Object.entries(window.PIANO_SAMPLES).map(([midi, b64]) => {
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return ctx.decodeAudioData(bytes.buffer).then((buf) => ({ midi: +midi, buf }));
+    }))).then((list) => { pianoBuf = list.sort((a, b) => a.midi - b.midi); })
+      .catch((e) => { pianoLoading = null; throw e; });
+    return pianoLoading;
+  }
+  function pianoInstrument(ctx, dest, n) {
+    const hzToMidi = (f) => 69 + 12 * Math.log2(f / 440);
+    const midi = hzToMidi(n.freq);
+    let best = pianoBuf[0];
+    for (const s of pianoBuf) if (Math.abs(s.midi - midi) < Math.abs(best.midi - midi)) best = s;
+    const src = ctx.createBufferSource();
     const g = ctx.createGain();
-    osc.type = 'sine';
+    src.buffer = best.buf;
+    const rate = (f) => Math.pow(2, (hzToMidi(f) - best.midi) / 12);
 
     const sounding = n.shape === 'staccato' ? n.dur * 0.5 : n.dur;
     const t = n.t, end = t + sounding;
-    const atk = Math.min(0.012, sounding * 0.3);          // 클릭 노이즈 방지용 짧은 어택
-    const rel = Math.min(0.05, sounding * 0.3);           // 끝에서 짧게 줄이는 릴리즈
-    const relStart = end - rel;
-    const peak = 0.22 * n.vel;
-    const level = { normal: 0.7, staccato: 0.7, decay: 0.35, fade: 0.02, ring: 0.4 }[n.shape] ?? 0.7;
-
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + atk);
-    if (n.shape === 'ring') g.gain.setValueAtTime(peak, t + atk + (relStart - t - atk) * 0.5);  // 절반은 그대로 유지
-    g.gain.exponentialRampToValueAtTime(Math.max(peak * level, 0.0001), relStart);
-    g.gain.linearRampToValueAtTime(0.0001, end);
+    const rel = 0.22;                                      // 건반을 뗄 때의 짧은 여운
+    const peak = 0.9 * n.vel;
+    g.gain.setValueAtTime(peak, t);
+    g.gain.setValueAtTime(peak, end);
+    g.gain.setTargetAtTime(0, end, rel / 4);
 
     if (n.glideFrom) {
-      osc.frequency.setValueAtTime(n.glideFrom, t);
-      osc.frequency.exponentialRampToValueAtTime(n.freq, t + Math.min(sounding * 0.35, 0.15));
+      src.playbackRate.setValueAtTime(rate(n.glideFrom), t);
+      src.playbackRate.exponentialRampToValueAtTime(rate(n.freq), t + Math.min(sounding * 0.35, 0.15));
     } else {
-      osc.frequency.setValueAtTime(n.freq, t);
+      src.playbackRate.setValueAtTime(rate(n.freq), t);
     }
-
-    osc.connect(g); g.connect(dest);
-    osc.start(t);
-    osc.stop(end + 0.02);
-    osc.onended = () => { osc.disconnect(); g.disconnect(); };
-    return () => { try { osc.stop(); } catch (e) {} };
+    src.connect(g); g.connect(dest);
+    src.start(t);
+    src.stop(end + rel * 2);
+    src.onended = () => { src.disconnect(); g.disconnect(); };
+    return () => { try { src.stop(); } catch (e) {} };
   }
-  const instrument = sineInstrument;
+
+  const instruments = {
+    piano: pianoInstrument,
+    sine: oscInstrument('sine', 0.22),
+    triangle: oscInstrument('triangle', 0.26),
+    sawtooth: oscInstrument('sawtooth', 0.14),      // 배음이 많아 날카로우므로 사인파보다 작게
+    square: oscInstrument('square', 0.12),
+  };
   const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   /* ───────────── 리듬 악기 (전부 합성음) ─────────────
@@ -304,7 +387,7 @@
   HM.NOTE_NAMES.forEach((name, i) => el.root.add(new Option(name, i)));
   Object.entries(HM.SCALES).forEach(([key, s]) => el.scale.add(new Option(s.name, key)));
 
-  const options = () => ({ scale: el.scale.value, rootPc: Number(el.root.value) });
+  const options = () => ({ scale: el.scale.value, rootPc: Number(el.root.value), grid: Number(el.grid.value) });
 
   /* ───────────── 화면 ───────────── */
   let compiled = null;        // { slots, totalBeats }
@@ -318,7 +401,8 @@
     else bits.push(`도수 ${((it.deg % 7) + 1)}${it.oct ? ' (+옥타브)' : ''} → ${HM.noteName(slot.midi)}`);
     const dur = HM.durationInfo(it.beats);
     bits.push(`${dur.name} (${+it.beats.toFixed(3)}박)`);
-    if (slot.beats !== it.beats) bits.push(`받침으로 ${+slot.beats.toFixed(3)}박까지 늘어남`);
+    if (slot.stretch) bits.push(`~ : ${+slot.stretch.toFixed(3)}박 더 이어짐 (${el.grid.selectedOptions[0].textContent} 단위 그리드에 맞춤, 총 ${+slot.beats.toFixed(3)}박)`);
+    else if (slot.beats !== it.beats) bits.push(`받침으로 ${+slot.beats.toFixed(3)}박까지 늘어남`);
     if (it.finalOct) bits.push(`받침: 옥타브 ${it.finalOct > 0 ? '+' : '−'}${Math.abs(it.finalOct)}`);
     if (slot.chord) bits.push(`받침 ㅎ: 코드 ${slot.chord.name} (${slot.chord.midis.map(HM.noteName).join(' ')})`);
     if (it.grace) bits.push('꾸밈음');
@@ -367,6 +451,7 @@
           s.textContent = `${it.black != null ? '♯' : (it.deg % 7) + 1} · ${HM.noteName(slot.midi)} · ${HM.durationInfo(it.beats).abbr}`;
           node.title = tooltip(slot);
           if (it.black != null) node.classList.add('chroma');
+          if (slot.stretch) node.classList.add('stretched');
         } else s.textContent = '·';
         node.append(b, s);
         if (it.kind === 'syl' && slot.chord) {
@@ -378,7 +463,9 @@
       if (node) el.view.appendChild(node);
       return node && node.classList.contains('chip') ? node : null;
     });
-    el.viewCard.hidden = el.view.childElementCount === 0;
+    const hasChips = el.view.childElementCount > 0;
+    el.dock.hidden = !hasChips;          // 롤 너비는 독이 보일 때만 잴 수 있다
+    el.viewCard.hidden = !hasChips;
     buildRoll();
   }
 
@@ -440,7 +527,8 @@
     let hi = Math.max(...notes.map((n) => n.midi)) + 1;
     while (hi - lo + 1 < 13) { hi++; if (hi - lo + 1 < 13) lo--; }
     const range = hi - lo + 1;
-    const rowH = Math.min(14, 240 / range);
+    const maxPitchH = Math.max(96, Math.min(200, window.innerHeight * 0.17));
+    const rowH = Math.min(14, maxPitchH / range);
     const pitchH = rowH * range;
     const laneOn = rhy.events.length > 0;
     const laneTop = TOP_PAD + pitchH + LANE_GAP;
@@ -513,6 +601,33 @@
     if (!playing) rollStop();
   }
 
+  /* ───────────── 글자 띠: 재생 위치를 따라 연속으로 흐르게 ─────────────
+   * 각 글자 칩의 가운데를 "그 글자가 울리는 시간의 한가운데"에 대응시키고, 그 사이는 직선으로 이어
+   * 재생 위치에 해당하는 x 가 항상 띠의 가운데에 오도록 scrollLeft 를 매 프레임 갱신한다. */
+  let stripAnchors = [], anchorHint = 0;
+  function buildStripAnchors() {
+    stripAnchors = []; anchorHint = 0;
+    compiled.slots.forEach((s, i) => {
+      const c = chipEls[i];
+      if (c) stripAnchors.push({ t: (secSlots[i].start + secSlots[i].end) / 2, x: c.offsetLeft + c.offsetWidth / 2 });
+    });
+  }
+  function stripFollow(now) {
+    const a = stripAnchors;
+    if (!a.length) return;
+    let x;
+    if (now <= a[0].t) x = a[0].x;
+    else if (now >= a[a.length - 1].t) x = a[a.length - 1].x;
+    else {
+      let i = Math.min(anchorHint, a.length - 2);
+      while (i > 0 && a[i].t > now) i--;
+      while (a[i + 1].t < now) i++;
+      anchorHint = i;
+      x = a[i].x + (a[i + 1].x - a[i].x) * ((now - a[i].t) / (a[i + 1].t - a[i].t));
+    }
+    el.view.scrollLeft = x - el.view.clientWidth / 2;
+  }
+
   function rollStart() {
     if (!rollModel) return;
     roll.scroll.scrollLeft = 0;
@@ -579,10 +694,19 @@
     if (ctx.state === 'suspended') ctx.resume();
   }
 
+  let playToken = 0;                              // 샘플을 기다리는 동안 정지·재시도가 겹치면 이전 요청은 무시
   function play() {
     stopPlayback();
     render();
     ensureAudio();
+    const token = ++playToken;
+    if (el.timbre.value === 'piano' && !pianoBuf) {   // 피아노 샘플 디코딩이 끝난 뒤에 시작
+      el.playLabel.textContent = '피아노 불러오는 중…';
+      loadPiano().then(() => { if (token === playToken) play(); })
+        .catch(() => { if (token === playToken) { el.playLabel.textContent = '재생'; alert('피아노 샘플을 불러오지 못했어요. 다른 음색을 골라 주세요.'); } });
+      return;
+    }
+    const instrument = instruments[el.timbre.value] || instruments.sine;
     const spb = 60 / Number(el.bpm.value);
     playSpb = spb;
     master = ctx.createGain();
@@ -591,6 +715,7 @@
 
     t0 = ctx.currentTime + 0.12;
     secSlots = compiled.slots.map((s) => ({ start: s.startBeat * spb, end: s.endBeat * spb }));
+    buildStripAnchors();
     const rhy = HM.rhythm(el.rhythm.value, compiled.totalBeats);
     totalSec = Math.max(compiled.totalBeats, rhy.beats) * spb;
 
@@ -619,6 +744,7 @@
     if (!playing) return;
     const now = ctx.currentTime - t0;
     rollUpdate(now / playSpb);
+    stripFollow(now);
     let idx = -1;
     for (let i = 0; i < secSlots.length; i++) {
       if (now >= secSlots[i].start && now < secSlots[i].end) { idx = i; break; }
@@ -633,6 +759,7 @@
   }
 
   function stopPlayback() {
+    playToken++;
     cancelAnimationFrame(raf);
     if (ctx && master) {
       const m = master;
@@ -651,8 +778,19 @@
   /* ───────────── 이벤트 ───────────── */
   el.play.addEventListener('click', play);
   el.stop.addEventListener('click', stopPlayback);
+  el.view.addEventListener('wheel', (e) => {
+    if (playing || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    el.view.scrollLeft += e.deltaY;
+  }, { passive: false });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {          // 창 크기가 바뀌면 롤 너비·높이를 다시 맞춘다
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (compiled) buildRoll(); }, 150);
+  });
+  el.timbre.addEventListener('change', () => { if (el.timbre.value === 'piano') { ensureAudio(); loadPiano().catch(() => {}); } });
   el.text.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); play(); } });
-  [el.text, el.root, el.scale, el.rhythm].forEach((c) =>
+  [el.text, el.root, el.scale, el.grid, el.timbre, el.rhythm].forEach((c) =>
     c.addEventListener('input', () => { stopPlayback(); render(); }));
   // 슬라이더: 채워진 만큼 색을 칠하기 위해 --p(진행률)를 갱신
   const paintRange = (r) => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');

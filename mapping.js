@@ -1,5 +1,5 @@
 /*
- * 한글 → 음악 변환 규칙 (DOM / 오디오 없음, 순수 로직)
+ * 글가락 변환 규칙 (DOM / 오디오 없음, 순수 로직)
  *
  *   parse(text)                  글자를 "음절 항목" 목록으로 분해
  *   schedule(items, options)     항목을 실제 음(MIDI)과 박자 위치로 변환
@@ -54,6 +54,9 @@
    */
   const BASE_BEATS = { 'ㅣ': 0.25, 'ㅜ': 0.25, 'ㅡ': 0.5, 'ㅗ': 0.5, 'ㅓ': 1, 'ㅏ': 2 };
   const DOT = 1.5, TRIPLET = 2 / 3, TAIL = 2;
+  // 모든 모음 길이에 곱하는 값. 0.5 = 절반 (BASE_BEATS 의 ㅏ 2박 → 1박). 1 로 되돌리면 이전 길이.
+  // 온음표(4박)는 이제 모음으로 만들지 않는다: 가장 긴 단일 모음 ㅐ(2박) 뒤에 ~~ 를 붙여 만든다.
+  const VOWEL_SCALE = 0.5;
   const VOWEL_PARTS = {
     'ㅏ': { core: 'ㅏ' }, 'ㅓ': { core: 'ㅓ' }, 'ㅗ': { core: 'ㅗ' },
     'ㅜ': { core: 'ㅜ' }, 'ㅡ': { core: 'ㅡ' }, 'ㅣ': { core: 'ㅣ' },
@@ -72,14 +75,14 @@
   const MEDIAL_RULES = {};
   for (const [v, p] of Object.entries(VOWEL_PARTS)) {
     MEDIAL_RULES[v] = {
-      beats: BASE_BEATS[p.core] * (p.y ? DOT : 1) * (p.w ? TRIPLET : 1) * (p.tail ? TAIL : 1),
+      beats: VOWEL_SCALE * BASE_BEATS[p.core] * (p.y ? DOT : 1) * (p.w ? TRIPLET : 1) * (p.tail ? TAIL : 1),
       grace: VOWEL_ORNAMENTS && !!p.y,
       slide: VOWEL_ORNAMENTS && !!p.slide,
     };
   }
 
   /* 박 수 → 음표 이름 / 약어 ("8." = 점8분음표, "4³" = 4분 셋잇단음표) */
-  const NOTE_VALUES = [[0.25, '16분'], [0.5, '8분'], [1, '4분'], [2, '2분'], [4, '온']];
+  const NOTE_VALUES = [[0.125, '32분'], [0.25, '16분'], [0.5, '8분'], [1, '4분'], [2, '2분'], [4, '온']];
   const near = (a, b) => Math.abs(a - b) < 1e-6;
   function durationInfo(beats) {
     for (const [b, name] of NOTE_VALUES) {
@@ -125,6 +128,7 @@
     'ㄹ': 'liquid',                              // 트릴
   };
   const BASS_DEG = { 'ㄱ':1, 'ㄴ':2, 'ㄷ':3, 'ㄹ':4, 'ㅁ':5, 'ㅂ':6, 'ㅇ':7 };  // 받침 베이스 레이어
+  const ALIGN_EPS = 1e-6;          // ~ 정렬에서 "그리드 위인가"를 판단할 때 허용하는 오차(박)
   const NASAL_STRETCH = 1.5;      // 울리는 받침의 길이 배수
   const GRACE_BEATS = 0.125;      // 꾸밈음 길이
   const TRILL_STEP = 0.125;       // 트릴 한 번 길이
@@ -242,6 +246,8 @@
         const l = lastSyl();
         if (l) l.accent = true;
         rest('!', 1);
+      } else if (ch === '~' || ch === '～' || ch === '〜') {
+        items.push({ kind: 'align', ch: '', beats: 0 });   // 화면에는 칩이 없고, schedule() 이 직전 음을 늘린다
       } else if (/[a-zA-Z]/.test(ch)) {
         const deg = (ch.toLowerCase().charCodeAt(0) - 97) % 7;
         prev = { deg, oct: 0 };
@@ -260,12 +266,14 @@
   }
 
   /* ───────────── 2단계: 항목 → 음 ─────────────
-   * options: { scale, rootPc (0=C … 11=B), bass (boolean, 받침 베이스 레이어 — 기본 꺼짐) }
+   * options: { scale, rootPc (0=C … 11=B), bass (boolean, 받침 베이스 레이어 — 기본 꺼짐),
+   *            grid (~ 기호가 맞출 그리드 간격, 박 단위. 기본 1 = 4분음표) }
    * 반환: { slots, totalBeats }
    *   slot.notes[] = { off, dur, midi, vel, shape, slideFrom?, bass? }  (박 단위)
    */
   function schedule(items, options) {
-    const o = Object.assign({ scale: 'major', rootPc: 0, bass: false }, options);
+    const o = Object.assign({ scale: 'major', rootPc: 0, bass: false, grid: 1 }, options);
+    if (!(o.grid > 0)) o.grid = 1;
     const steps = SCALES[o.scale].steps;
     const n = steps.length;
     const rootMidi = 60 + o.rootPc - (o.rootPc >= 7 ? 12 : 0);
@@ -281,6 +289,30 @@
     const slots = [];
     for (const it of items) {
       const slot = { item: it, startBeat: t, notes: [], midi: null };
+
+      /* ~ : 직전 항목을 "다음" 그리드 선까지 늘려서, 다음 글자가 그리드 위에서 시작하게 한다.
+       *  - 지금 그리드 위가 아니면 바로 다음 선까지, 이미 그리드 위(끝)이면 한 칸 더 늘어난다.
+       *    그래서 ~ 를 겹쳐 쓰면 한 칸씩 계속 늘어난다 (온음표 = ㅐ(2박)~~ → 2+1+1).
+       *  - 직전이 음(글자)이면 그 음(화음 포함)이 이어지고, 쉼이면 쉼이 길어진다. 맨 앞이면 무시.
+       *  - 셋잇단음표 등으로 생긴 부동소수점 오차는 ALIGN_EPS 로 흡수한다. */
+      if (it.kind === 'align') {
+        let prevSlot = null;                                  // 앞의 ~ 는 건너뛰고 실제 음/쉼을 찾는다
+        for (let i = slots.length - 1; i >= 0; i--) if (slots[i].item.kind !== 'align') { prevSlot = slots[i]; break; }
+        const target = (Math.floor(t / o.grid + ALIGN_EPS) + 1) * o.grid;
+        const extra = target - t;
+        if (prevSlot) {
+          if (prevSlot.item.kind === 'syl') {
+            for (const nt of prevSlot.notes) if (nt.off + nt.dur >= prevSlot.beats - ALIGN_EPS) nt.dur += extra;   // 꾸밈음 제외, 끝까지 울리는 음만
+            prevSlot.stretch = (prevSlot.stretch || 0) + extra;
+          }
+          prevSlot.beats += extra;
+          prevSlot.endBeat += extra;
+          t = target;
+        }
+        slot.beats = 0; slot.startBeat = slot.endBeat = t;
+        slots.push(slot);
+        continue;
+      }
 
       if (it.kind === 'syl') {
         // 음높이: 쌍자음이면 스케일 밖의 음(반음 단위), 아니면 스케일 안의 음
