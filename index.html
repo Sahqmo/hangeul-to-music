@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>한글 → 음악</title>
+<script>
+  /* 첫 화면이 깜빡이지 않도록 렌더링 전에 테마를 정한다: 저장된 선택 → 없으면 OS 설정 */
+  (function () {
+    var s = null;
+    try { s = localStorage.getItem('theme'); } catch (e) {}
+    var t = (s === 'light' || s === 'dark') ? s : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button id="themeToggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
+  <svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  <svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+
+<div class="layout">
+
+<aside class="rules" aria-label="변환 규칙">
+  <h2>변환 규칙</h2>
+  <p class="rule-lead">한 글자(음절) = 음 하나. 초성이 높이, 중성이 길이를 정하고, 종성이 옥타브를 옮기거나 코드를 붙입니다.</p>
+
+  <h3>초성 → 음 높이 <small>(C Major 기준 도수)</small></h3>
+  <table>
+    <thead><tr><th>도수</th><th>평음</th><th>격음<br><small>+1옥타브</small></th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>ㄱ</td><td>ㅋ</td></tr>
+      <tr><td>2</td><td>ㄴ</td><td>–</td></tr>
+      <tr><td>3</td><td>ㄷ</td><td>ㅌ</td></tr>
+      <tr><td>4</td><td>ㄹ</td><td>–</td></tr>
+      <tr><td>5</td><td>ㅁ</td><td>–</td></tr>
+      <tr><td>6</td><td>ㅂ</td><td>ㅍ</td></tr>
+      <tr><td>7</td><td>ㅅ ㅈ</td><td>ㅊ</td></tr>
+    </tbody>
+  </table>
+  <p><b>ㅇ · ㅎ</b>은 새 음정 없이 직전 음을 반복합니다(첫 글자면 1도). ㅎ은 여리게 연주합니다.</p>
+
+  <h3>쌍자음 → 검은 건반 <small id="tenseKey"></small></h3>
+  <p style="margin-top:0">쌍자음 5개는 <b>스케일에 속하지 않는 음 5개</b>를 낮은 음부터 순서대로 맡습니다. C Major에서는 정확히 검은 건반 5개입니다. 길이는 일반 글자와 같고, 더 세게(악센트) 연주합니다.</p>
+  <table id="tenseTable"><tbody></tbody></table>
+  <p>쌍자음 음에서 ㅇ은 그 음을 반복하고, ?는 반음 올립니다. 키와 스케일을 바꾸면 이 표도 바뀝니다.</p>
+
+  <h3>중성 → 음표 길이</h3>
+  <p style="margin-top:0">모음을 <b>핵모음 + 변형</b>으로 나눠 길이를 정합니다. 입이 크게 벌어질수록 길고, 소리가 더 움직일수록 변형이 붙습니다.</p>
+  <table>
+    <tbody>
+      <tr><th>① 핵모음<br><small>기본 길이</small></th><td>ㅣ ㅜ = 16분 · ㅡ ㅗ = 8분<br>ㅓ = 4분 · ㅏ = 2분</td></tr>
+      <tr><th>② ㅣ로 끝남<br><small>ㅐ ㅔ ㅚ ㅟ ㅢ</small></th><td>한 단계 긴 음표 (×2)</td></tr>
+      <tr><th>③ y 반모음<br><small>ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ</small></th><td><b>점음표</b> (×1.5)</td></tr>
+      <tr><th>④ w 반모음<br><small>ㅘ ㅝ ㅙ ㅞ</small></th><td>ㅗ/ㅜ 길이의 <b>셋잇단음표</b> (×⅔)</td></tr>
+    </tbody>
+  </table>
+  <p>예) ㅓ=4분 → ㅔ=2분(②), ㅕ=점4분(③), ㅏ=2분 → ㅒ=점온음표(②+③).</p>
+  <table id="vowelTable">
+    <thead><tr><th>음표</th><th>모음</th><th>박</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>표기: <b>8.</b> = 점8분음표 · <b>4³</b> = 4분 셋잇단음표. 글자 칩에도 같은 약어가 표시됩니다.</p>
+
+  <h3>종성(받침) → 옥타브 · 코드</h3>
+  <table>
+    <tbody>
+      <tr><th>ㄱ</th><td>옥타브 1개 위 (+1)</td></tr>
+      <tr><th>ㄷ</th><td>옥타브 1개 아래 (−1)</td></tr>
+      <tr><th>ㅋ</th><td>옥타브 2개 위 (+2)</td></tr>
+      <tr><th>ㅌ</th><td>옥타브 2개 아래 (−2)</td></tr>
+      <tr><th>ㅎ</th><td><b>코드</b>: 이 글자의 음을 근음으로 한 3화음을 한 옥타브 아래에서 같은 길이로 함께 연주</td></tr>
+      <tr><th>그 외</th><td>영향 없음</td></tr>
+    </tbody>
+  </table>
+  <p>받침 글자 그대로 봅니다(ㄳ ㄺ 같은 겹받침은 영향 없음). 격음 초성의 +1 옥타브와는 더해지고, 뒤따르는 ㅇ·ㅎ은 이렇게 옮겨진 음을 그대로 반복합니다. 받침의 길이·연주 방식 효과는 아직 쓰이지 않습니다.</p>
+  <p><b>ㅎ 코드</b>: 스케일 안의 음이면 스케일에서 한 칸씩 건너뛰어 쌓은 다이어토닉 3화음입니다. C Major에서 <b>갛</b> = C 멜로디 + Cmaj(C·E·G), <b>닿</b> = E 멜로디 + Emin(E·G·B). 스케일 밖의 음(쌍자음)은 장3화음을 쌓습니다.</p>
+
+  <h3>문장 부호 · 기타</h3>
+  <table>
+    <tbody>
+      <tr><th>공백</th><td>0.5박 쉼</td></tr>
+      <tr><th>,</th><td>1박 쉼</td></tr>
+      <tr><th>줄바꿈</th><td>2박 쉼</td></tr>
+      <tr><th>.</th><td>으뜸음(1도)으로 해소 + 1박 쉼</td></tr>
+      <tr><th>?</th><td>직전 음을 한 칸 올림</td></tr>
+      <tr><th>!</th><td>직전 음에 강세</td></tr>
+      <tr><th>영문·숫자</th><td>값 % 7 로 도수 지정 (0.5박)</td></tr>
+      <tr><th>ㅋㅋㅋ ㅠㅠ</th><td>자모 단독 입력도 연주</td></tr>
+    </tbody>
+  </table>
+
+  <h3>리듬 (4/4박자)</h3>
+  <table>
+    <tbody>
+      <tr><th>메트로놈</th><td>매 박 클릭, 마디 첫 박은 높은 소리로 강세</td></tr>
+      <tr><th>8비트 드럼</th><td>하이햇 8분음표 · 킥 1박·3박·3박 뒤 · 스네어 2박·4박</td></tr>
+    </tbody>
+  </table>
+  <p>멜로디는 첫 박에서 시작하고, 반주는 마지막 마디가 끝날 때까지 이어집니다.</p>
+</aside>
+
+<main>
+  <header class="hero">
+    <div class="logo" aria-hidden="true">♪</div>
+    <div>
+      <h1>한글 → 음악</h1>
+      <p class="sub">문장을 쓰면 자모의 소리가 멜로디가 됩니다.</p>
+    </div>
+  </header>
+
+  <section class="card input-card">
+    <label class="field-label" for="text">문장</label>
+    <textarea id="text" rows="2" spellcheck="false" placeholder="여기에 한글 문장을 입력하세요">안녕하세요 반갑습니다.</textarea>
+  </section>
+
+  <section class="card controls">
+    <div class="field">
+      <label class="field-label" for="root">키(으뜸음)</label>
+      <select id="root"></select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="scale">스케일</label>
+      <select id="scale"></select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="rhythm">리듬</label>
+      <select id="rhythm">
+        <option value="none">없음</option>
+        <option value="metronome">메트로놈</option>
+        <option value="drums8">8비트 드럼</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="bpm">템포 <span><span class="val" id="bpmOut">120</span> BPM</span></label>
+      <input type="range" id="bpm" min="40" max="240" value="120">
+    </div>
+    <div class="field">
+      <label class="field-label" for="vol">볼륨 <span class="val" id="volOut">70%</span></label>
+      <input type="range" id="vol" min="0" max="100" value="70">
+    </div>
+  </section>
+
+  <div class="actions">
+    <button id="play" class="btn primary" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+      <span id="playLabel">재생</span>
+    </button>
+    <button id="stop" class="btn ghost" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+      정지
+    </button>
+  </div>
+
+  <section id="viewCard" class="card" hidden>
+    <div class="card-head"><h2 class="card-title">글자별 변환</h2></div>
+    <div id="view" aria-live="polite"></div>
+  </section>
+
+  <section id="rollWrap" class="card" hidden>
+    <div class="card-head"><h2 class="card-title">피아노 롤</h2></div>
+    <div class="roll">
+      <canvas id="rollGutter" class="gutter"></canvas>
+      <div class="scroll" id="rollScroll">
+        <div class="inner" id="rollInner">
+          <canvas id="rollBase"></canvas>
+          <canvas id="rollFx"></canvas>
+          <div id="playhead"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot melody"></i>멜로디</span>
+      <span><i class="dot chroma"></i>쌍자음(스케일 밖의 음)</span>
+      <span id="legendChord" hidden><i class="dot chord"></i>ㅎ 받침 코드</span>
+      <span id="legendRhythm"><i class="dot kick"></i>리듬(맨 아래 줄)</span>
+      <span>막대 색이 진할수록 세게 연주합니다</span>
+    </div>
+  </section>
+
+  <p class="hint">글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</p>
+
+</main>
+</div>
+
+<script src="mapping.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = { text: $('text'), root: $('root'), scale: $('scale'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
+               vol: $('vol'), volOut: $('volOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
+               view: $('view'), viewCard: $('viewCard'), theme: $('themeToggle') };
+
+  /* ───────────── 악기 ─────────────
+   * 나중에 피아노 샘플로 바꿀 때는 이 함수(사인파 악기)와 같은 모양의
+   * playNote(ctx, dest, note)를 만들어 `instrument`에 넣으면 된다.
+   *   note = { freq, t(시작 초), dur(초), vel(0~1), shape, glideFrom(Hz|null) }
+   * 반환값: 정지할 때 호출할 stop() 함수
+   */
+  function sineInstrument(ctx, dest, n) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+
+    const sounding = n.shape === 'staccato' ? n.dur * 0.5 : n.dur;
+    const t = n.t, end = t + sounding;
+    const atk = Math.min(0.012, sounding * 0.3);          // 클릭 노이즈 방지용 짧은 어택
+    const rel = Math.min(0.05, sounding * 0.3);           // 끝에서 짧게 줄이는 릴리즈
+    const relStart = end - rel;
+    const peak = 0.22 * n.vel;
+    const level = { normal: 0.7, staccato: 0.7, decay: 0.35, fade: 0.02, ring: 0.4 }[n.shape] ?? 0.7;
+
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + atk);
+    if (n.shape === 'ring') g.gain.setValueAtTime(peak, t + atk + (relStart - t - atk) * 0.5);  // 절반은 그대로 유지
+    g.gain.exponentialRampToValueAtTime(Math.max(peak * level, 0.0001), relStart);
+    g.gain.linearRampToValueAtTime(0.0001, end);
+
+    if (n.glideFrom) {
+      osc.frequency.setValueAtTime(n.glideFrom, t);
+      osc.frequency.exponentialRampToValueAtTime(n.freq, t + Math.min(sounding * 0.35, 0.15));
+    } else {
+      osc.frequency.setValueAtTime(n.freq, t);
+    }
+
+    osc.connect(g); g.connect(dest);
+    osc.start(t);
+    osc.stop(end + 0.02);
+    osc.onended = () => { osc.disconnect(); g.disconnect(); };
+    return () => { try { osc.stop(); } catch (e) {} };
+  }
+  const instrument = sineInstrument;
+  const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  /* ───────────── 리듬 악기 (전부 합성음) ─────────────
+   * 각 함수는 (ctx, dest, t(시작 초), ev) 를 받고 정지용 stop() 을 돌려준다.
+   */
+  let noiseBuf = null;
+  function noiseSource(ctx, t, dur) {
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.start(t, Math.random() * 0.5);
+    s.stop(t + dur);
+    return s;
+  }
+  const quit = (...srcs) => () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} });
+  const decayEnv = (ctx, t, peak, dur) => {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    return g;
+  };
+
+  const drumKit = {
+    click(ctx, dest, t, ev) {                       // 메트로놈: 1박 강세
+      const o = ctx.createOscillator();
+      const g = decayEnv(ctx, t, ev.accent ? 0.4 : 0.26, 0.05);
+      o.frequency.value = ev.accent ? 1600 : 1100;
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + 0.06);
+      o.onended = () => g.disconnect();
+      return quit(o);
+    },
+    kick(ctx, dest, t) {                            // 음높이가 빠르게 떨어지는 사인파
+      const o = ctx.createOscillator();
+      const g = decayEnv(ctx, t, 0.75, 0.28);
+      o.frequency.setValueAtTime(160, t);
+      o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + 0.3);
+      o.onended = () => g.disconnect();
+      return quit(o);
+    },
+    snare(ctx, dest, t) {                           // 노이즈 + 짧은 톤
+      const n = noiseSource(ctx, t, 0.18);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
+      const gn = decayEnv(ctx, t, 0.32, 0.16);
+      n.connect(hp); hp.connect(gn); gn.connect(dest);
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 190;
+      const go = decayEnv(ctx, t, 0.25, 0.09);
+      o.connect(go); go.connect(dest);
+      o.start(t); o.stop(t + 0.1);
+      n.onended = () => { hp.disconnect(); gn.disconnect(); };
+      o.onended = () => go.disconnect();
+      return quit(n, o);
+    },
+    hat(ctx, dest, t, ev) {                         // 고음만 거른 짧은 노이즈
+      const n = noiseSource(ctx, t, 0.06);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+      const g = decayEnv(ctx, t, ev.accent ? 0.14 : 0.08, 0.05);
+      n.connect(hp); hp.connect(g); g.connect(dest);
+      n.onended = () => { hp.disconnect(); g.disconnect(); };
+      return quit(n);
+    },
+  };
+
+  /* ───────────── 설정 UI ───────────── */
+  HM.NOTE_NAMES.forEach((name, i) => el.root.add(new Option(name, i)));
+  Object.entries(HM.SCALES).forEach(([key, s]) => el.scale.add(new Option(s.name, key)));
+
+  const options = () => ({ scale: el.scale.value, rootPc: Number(el.root.value) });
+
+  /* ───────────── 화면 ───────────── */
+  let compiled = null;        // { slots, totalBeats }
+  let chipEls = [];           // slot index → DOM element | null
+
+  function tooltip(slot) {
+    const it = slot.item;
+    if (it.kind !== 'syl') return '';
+    const bits = [it.jamo];
+    if (it.black != null) bits.push(`스케일 밖의 음 ${it.black + 1}번째 → ${HM.noteName(slot.midi)}`);
+    else bits.push(`도수 ${((it.deg % 7) + 1)}${it.oct ? ' (+옥타브)' : ''} → ${HM.noteName(slot.midi)}`);
+    const dur = HM.durationInfo(it.beats);
+    bits.push(`${dur.name} (${+it.beats.toFixed(3)}박)`);
+    if (slot.beats !== it.beats) bits.push(`받침으로 ${+slot.beats.toFixed(3)}박까지 늘어남`);
+    if (it.finalOct) bits.push(`받침: 옥타브 ${it.finalOct > 0 ? '+' : '−'}${Math.abs(it.finalOct)}`);
+    if (slot.chord) bits.push(`받침 ㅎ: 코드 ${slot.chord.name} (${slot.chord.midis.map(HM.noteName).join(' ')})`);
+    if (it.grace) bits.push('꾸밈음');
+    if (it.slide) bits.push('슬라이드');
+    if (it.tense) bits.push('쌍자음: 악센트');
+    if (it.soft) bits.push('여리게');
+    if (it.accent) bits.push('강세(!)');
+    if (it.raised) bits.push('한 칸 올림(?)');
+    const fk = { stop: '스타카토', nasalN: '늘어지며 감쇠', nasalM: '페이드아웃', nasalNG: '오래 울림', liquid: '트릴' }[it.finalKind];
+    if (fk) bits.push('받침: ' + fk);
+    return bits.join(' · ');
+  }
+
+  // 왼쪽 패널의 쌍자음 표: 현재 키·스케일에서 쌍자음이 맡는 음 (스케일 밖의 음 5개)
+  function updateTenseTable() {
+    const opt = options();
+    const offs = HM.blackOffsets(opt.scale);
+    $('tenseKey').textContent = `(${HM.NOTE_NAMES[opt.rootPc]} · ${HM.SCALES[opt.scale].name.split(' (')[0]})`;
+    const tbody = $('tenseTable').tBodies[0];
+    tbody.textContent = '';
+    HM.TENSE.forEach((c, i) => {
+      const tr = tbody.insertRow();
+      const th = document.createElement('th'); th.textContent = c;
+      tr.appendChild(th);
+      tr.insertCell().textContent = HM.NOTE_NAMES[(opt.rootPc + offs[i]) % 12];
+    });
+  }
+
+  function render() {
+    updateTenseTable();
+    compiled = HM.schedule(HM.parse(el.text.value), options());
+    el.view.textContent = '';
+    chipEls = compiled.slots.map((slot) => {
+      const it = slot.item;
+      let node = null;
+      if (it.kind === 'break') {
+        node = document.createElement('div'); node.className = 'break';
+      } else if (it.kind === 'rest' && it.ch === ' ') {
+        node = document.createElement('span'); node.className = 'gap';
+      } else if (it.ch !== '') {
+        node = document.createElement('span');
+        node.className = 'chip' + (it.kind === 'rest' ? ' rest' : '');
+        const b = document.createElement('b'); b.textContent = it.ch;
+        const s = document.createElement('small');
+        if (it.kind === 'syl') {
+          s.textContent = `${it.black != null ? '♯' : (it.deg % 7) + 1} · ${HM.noteName(slot.midi)} · ${HM.durationInfo(it.beats).abbr}`;
+          node.title = tooltip(slot);
+          if (it.black != null) node.classList.add('chroma');
+        } else s.textContent = '·';
+        node.append(b, s);
+        if (it.kind === 'syl' && slot.chord) {
+          const c = document.createElement('small');
+          c.className = 'chord-name'; c.textContent = slot.chord.name;
+          node.appendChild(c); node.classList.add('has-chord');
+        }
+      }
+      if (node) el.view.appendChild(node);
+      return node && node.classList.contains('chip') ? node : null;
+    });
+    el.viewCard.hidden = el.view.childElementCount === 0;
+    buildRoll();
+  }
+
+  /* ───────────── 피아노 롤 ───────────── */
+  const roll = {
+    wrap: $('rollWrap'), scroll: $('rollScroll'), inner: $('rollInner'),
+    base: $('rollBase'), fx: $('rollFx'), gutter: $('rollGutter'), head: $('playhead'),
+    legendRhythm: $('legendRhythm'), legendChord: $('legendChord'),
+  };
+  const GUTTER_W = 46, TOP_PAD = 15, LANE_GAP = 8, LANE_H = 36, MAX_PPB = 64;
+  // 롤의 색은 전부 CSS 변수에서 읽는다 → 라이트/다크 전환 시 다시 그리기만 하면 된다
+  let TH = null;
+  function readTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name) => cs.getPropertyValue(name).trim();
+    return {
+      melody: v('--accent-rgb'), chroma: v('--chroma-rgb'), bass: v('--bass-rgb'), chord: v('--chord-rgb'),
+      row: v('--roll-row'), tonic: v('--roll-tonic'), grid: v('--roll-grid'), barLine: v('--roll-bar'),
+      label: v('--roll-label'), laneBg: v('--roll-lane-bg'), active: v('--roll-active'),
+      drum: { hat: v('--hat'), snare: v('--snare'), kick: v('--kick'), click: v('--click') },
+    };
+  }
+  TH = readTheme();
+  let rollModel = null;
+  const noteColor = (n) => (n.bass ? TH.bass : n.chord ? TH.chord : n.chroma ? TH.chroma : TH.melody);
+
+  function sizeCanvas(c, w, h, dpr) {
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return g;
+  }
+
+  function noteRect(m, n) {
+    return { x: n.start * m.ppb, y: TOP_PAD + (m.hi - n.midi) * m.rowH + 1,
+             w: Math.max(2, n.len * m.ppb - 1), h: Math.max(2, m.rowH - 2) };
+  }
+
+  function buildRoll() {
+    TH = readTheme();
+    const opt = options();
+    const notes = [];
+    compiled.slots.forEach((s) => s.notes.forEach((n) => notes.push({
+      start: s.startBeat + n.off,
+      len: n.shape === 'staccato' ? n.dur * 0.5 : n.dur,    // 실제로 울리는 길이
+      midi: n.midi, vel: n.vel, bass: !!n.bass, chroma: !!n.chroma, chord: !!n.chord,
+    })));
+    if (!notes.length) { roll.wrap.hidden = true; rollModel = null; return; }
+    roll.wrap.hidden = false;
+
+    const rhy = HM.rhythm(el.rhythm.value, compiled.totalBeats);
+    const beats = Math.max(compiled.totalBeats, rhy.beats);
+    const dpr = window.devicePixelRatio || 1;
+    const ppb = Math.min(MAX_PPB, (16000 / dpr - 40) / Math.max(beats, 1));   // 캔버스 최대 크기 보호
+    const W = Math.max(Math.ceil(beats * ppb), roll.scroll.clientWidth);
+
+    let lo = Math.min(...notes.map((n) => n.midi)) - 1;
+    let hi = Math.max(...notes.map((n) => n.midi)) + 1;
+    while (hi - lo + 1 < 13) { hi++; if (hi - lo + 1 < 13) lo--; }
+    const range = hi - lo + 1;
+    const rowH = Math.min(14, 240 / range);
+    const pitchH = rowH * range;
+    const laneOn = rhy.events.length > 0;
+    const laneTop = TOP_PAD + pitchH + LANE_GAP;
+    const H = Math.ceil(laneOn ? laneTop + LANE_H + 4 : TOP_PAD + pitchH + 4);
+
+    const m = { notes, ppb, W, H, lo, hi, rowH, pitchH, laneTop, laneOn, beats, active: new Set(), dpr };
+    rollModel = m;
+
+    roll.inner.style.width = W + 'px'; roll.inner.style.height = H + 'px';
+    const bg = sizeCanvas(roll.base, W, H, dpr);
+    m.fxCtx = sizeCanvas(roll.fx, W, H, dpr);
+    const gg = sizeCanvas(roll.gutter, GUTTER_W, H, dpr);
+
+    const scalePcs = new Set(HM.SCALES[opt.scale].steps.map((s) => (opt.rootPc + s) % 12));
+
+    // 스케일에 속한 음의 가로줄 (으뜸음은 더 진하게)
+    for (let midi = lo; midi <= hi; midi++) {
+      const pc = ((midi % 12) + 12) % 12;
+      if (!scalePcs.has(pc)) continue;
+      bg.fillStyle = pc === opt.rootPc ? TH.tonic : TH.row;
+      bg.fillRect(0, TOP_PAD + (hi - midi) * rowH, W, rowH);
+    }
+    // 박 선 / 마디 선 / 마디 번호
+    bg.font = '10px system-ui, sans-serif'; bg.textBaseline = 'top'; bg.fillStyle = TH.label;
+    for (let b = 0; b * ppb <= W; b++) {
+      const x = Math.round(b * ppb) + 0.5;
+      const bar = b % 4 === 0;
+      bg.strokeStyle = bar ? TH.barLine : TH.grid;
+      bg.beginPath(); bg.moveTo(x, bar ? 0 : TOP_PAD); bg.lineTo(x, H); bg.stroke();
+      if (bar) bg.fillText(String(b / 4 + 1), x + 4, 2);
+    }
+    // 음 막대
+    for (const n of notes) {
+      const r = noteRect(m, n);
+      bg.fillStyle = `rgba(${noteColor(n)},${0.45 + 0.55 * n.vel})`;
+      bg.beginPath();
+      if (bg.roundRect) bg.roundRect(r.x, r.y, r.w, r.h, Math.min(3, r.h / 2)); else bg.rect(r.x, r.y, r.w, r.h);
+      bg.fill();
+    }
+    // 리듬 줄
+    if (laneOn) {
+      bg.fillStyle = TH.laneBg;
+      bg.fillRect(0, laneTop, W, LANE_H);
+      const rows = { hat: 0, snare: 1, kick: 2, click: 1 };
+      const rh = LANE_H / 3;
+      for (const ev of rhy.events) {
+        const row = rows[ev.type];
+        bg.fillStyle = TH.drum[ev.type];
+        bg.globalAlpha = ev.type === 'hat' && !ev.accent ? 0.55 : 1;
+        if (ev.type === 'click') bg.fillRect(ev.beat * ppb, laneTop + 6, Math.max(2, ppb * 0.1), LANE_H - 12);
+        else bg.fillRect(ev.beat * ppb, laneTop + row * rh + 2, Math.max(2, ppb * 0.12), rh - 4);
+      }
+      bg.globalAlpha = 1;
+    }
+
+    // 왼쪽 눈금: 으뜸음 이름 + 리듬 줄 라벨
+    gg.font = '10px system-ui, sans-serif'; gg.textAlign = 'right'; gg.textBaseline = 'middle'; gg.fillStyle = TH.label;
+    for (let midi = lo; midi <= hi; midi++) {
+      if (((midi % 12) + 12) % 12 === opt.rootPc) gg.fillText(HM.noteName(midi), GUTTER_W - 6, TOP_PAD + (hi - midi) * rowH + rowH / 2);
+    }
+    if (laneOn) {
+      const labels = el.rhythm.value === 'drums8' ? ['HH', 'SD', 'BD'] : ['♩'];
+      const rh = el.rhythm.value === 'drums8' ? LANE_H / 3 : LANE_H;
+      labels.forEach((t, i) => gg.fillText(t, GUTTER_W - 6, laneTop + i * rh + rh / 2));
+    }
+    gg.strokeStyle = TH.grid; gg.beginPath(); gg.moveTo(GUTTER_W - 0.5, 0); gg.lineTo(GUTTER_W - 0.5, H); gg.stroke();
+
+    roll.legendRhythm.hidden = !laneOn;
+    roll.legendChord.hidden = !notes.some((n) => n.chord);
+    if (!playing) rollStop();
+  }
+
+  function rollStart() {
+    if (!rollModel) return;
+    roll.scroll.scrollLeft = 0;
+    roll.head.style.display = 'block';
+  }
+
+  function rollStop() {
+    roll.head.style.display = 'none';
+    const m = rollModel;
+    if (!m) return;
+    m.fxCtx.clearRect(0, 0, m.W, m.H);
+    m.active = new Set();
+  }
+
+  function rollUpdate(beat) {
+    const m = rollModel;
+    if (!m) return;
+    const x = Math.max(0, beat) * m.ppb;
+    roll.head.style.transform = `translateX(${x}px)`;
+    const vw = roll.scroll.clientWidth;
+    if (x > roll.scroll.scrollLeft + vw * 0.8) roll.scroll.scrollLeft = x - vw * 0.2;   // 재생 막대를 따라 스크롤
+
+    const next = new Set();
+    for (let i = 0; i < m.notes.length; i++) {
+      const n = m.notes[i];
+      if (beat >= n.start && beat < n.start + n.len) next.add(i);
+    }
+    let changed = next.size !== m.active.size;
+    if (!changed) for (const i of next) if (!m.active.has(i)) { changed = true; break; }
+    if (!changed) return;
+
+    const g = m.fxCtx;
+    for (const i of m.active) {
+      if (next.has(i)) continue;
+      const r = noteRect(m, m.notes[i]);
+      g.clearRect(r.x - 10, r.y - 10, r.w + 20, r.h + 20);
+    }
+    g.save();
+    g.shadowBlur = 10;
+    for (const i of next) {
+      const n = m.notes[i], r = noteRect(m, n);
+      g.shadowColor = `rgb(${noteColor(n)})`;
+      g.fillStyle = TH.active;
+      g.fillRect(r.x, r.y, r.w, r.h);
+    }
+    g.restore();
+    m.active = next;
+  }
+
+  /* ───────────── 재생 ───────────── */
+  let ctx = null, comp = null, master = null;
+  let stoppers = [];
+  let playing = false, raf = 0, t0 = 0, totalSec = 0, current = -1, secSlots = [], playSpb = 0.5;
+
+  function ensureAudio() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      comp = ctx.createDynamicsCompressor();    // 겹치는 음이 많아도 찌그러지지 않게
+      comp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);   // 스네어/하이햇용 화이트 노이즈 1초
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function play() {
+    stopPlayback();
+    render();
+    ensureAudio();
+    const spb = 60 / Number(el.bpm.value);
+    playSpb = spb;
+    master = ctx.createGain();
+    master.gain.value = Number(el.vol.value) / 100;
+    master.connect(comp);
+
+    t0 = ctx.currentTime + 0.12;
+    secSlots = compiled.slots.map((s) => ({ start: s.startBeat * spb, end: s.endBeat * spb }));
+    const rhy = HM.rhythm(el.rhythm.value, compiled.totalBeats);
+    totalSec = Math.max(compiled.totalBeats, rhy.beats) * spb;
+
+    for (const ev of rhy.events) {
+      stoppers.push(drumKit[ev.type](ctx, master, t0 + ev.beat * spb, ev));
+    }
+    for (const slot of compiled.slots) {
+      for (const n of slot.notes) {
+        stoppers.push(instrument(ctx, master, {
+          freq: midiToHz(n.midi),
+          glideFrom: n.slideFrom != null ? midiToHz(n.slideFrom) : null,
+          t: t0 + (slot.startBeat + n.off) * spb,
+          dur: n.dur * spb,
+          vel: n.vel,
+          shape: n.shape,
+        }));
+      }
+    }
+    playing = true; current = -1;
+    rollStart();
+    el.playLabel.textContent = '다시 재생';
+    raf = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    if (!playing) return;
+    const now = ctx.currentTime - t0;
+    rollUpdate(now / playSpb);
+    let idx = -1;
+    for (let i = 0; i < secSlots.length; i++) {
+      if (now >= secSlots[i].start && now < secSlots[i].end) { idx = i; break; }
+    }
+    if (idx !== current) {
+      if (current >= 0 && chipEls[current]) chipEls[current].classList.remove('on');
+      if (idx >= 0 && chipEls[idx]) chipEls[idx].classList.add('on');
+      current = idx;
+    }
+    if (now > totalSec + 0.3) { stopPlayback(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function stopPlayback() {
+    cancelAnimationFrame(raf);
+    if (ctx && master) {
+      const m = master;
+      m.gain.cancelScheduledValues(ctx.currentTime);
+      m.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
+      const list = stoppers;
+      setTimeout(() => { list.forEach((f) => f()); m.disconnect(); }, 80);
+    }
+    stoppers = []; master = null; playing = false;
+    if (current >= 0 && chipEls[current]) chipEls[current].classList.remove('on');
+    current = -1;
+    rollStop();
+    el.playLabel.textContent = '재생';
+  }
+
+  /* ───────────── 이벤트 ───────────── */
+  el.play.addEventListener('click', play);
+  el.stop.addEventListener('click', stopPlayback);
+  el.text.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); play(); } });
+  [el.text, el.root, el.scale, el.rhythm].forEach((c) =>
+    c.addEventListener('input', () => { stopPlayback(); render(); }));
+  // 슬라이더: 채워진 만큼 색을 칠하기 위해 --p(진행률)를 갱신
+  const paintRange = (r) => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');
+  el.bpm.addEventListener('input', () => { el.bpmOut.textContent = el.bpm.value; paintRange(el.bpm); if (playing) { stopPlayback(); } });
+  el.vol.addEventListener('input', () => {
+    el.volOut.textContent = el.vol.value + '%'; paintRange(el.vol);
+    if (master) master.gain.value = Number(el.vol.value) / 100;
+  });
+  paintRange(el.bpm); paintRange(el.vol);
+
+  // 라이트 / 다크 전환 (저장된 선택이 없으면 OS 설정을 따라간다)
+  const htmlEl = document.documentElement;
+  const readSaved = () => { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+  function applyTheme(theme, save) {
+    htmlEl.dataset.theme = theme;
+    const next = theme === 'dark' ? '라이트' : '다크';
+    el.theme.title = `${next} 모드로 전환`;
+    el.theme.setAttribute('aria-label', `${next} 모드로 전환`);
+    if (save) { try { localStorage.setItem('theme', theme); } catch (e) {} }
+    if (rollModel) buildRoll();          // 롤은 캔버스라서 새 색으로 다시 그린다 (재생 중이어도 안전)
+  }
+  el.theme.addEventListener('click', () => {
+    // 전환 효과를 끈 채로 테마를 바꾸고, 새 스타일이 적용된 다음 프레임에 다시 켠다
+    htmlEl.classList.add('theme-instant');
+    applyTheme(htmlEl.dataset.theme === 'dark' ? 'light' : 'dark', true);
+    requestAnimationFrame(() => requestAnimationFrame(() => htmlEl.classList.remove('theme-instant')));
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!readSaved()) applyTheme(e.matches ? 'dark' : 'light', false);
+  });
+  applyTheme(htmlEl.dataset.theme, false);
+
+  // 왼쪽 규칙 패널의 모음 표는 mapping.js 의 규칙에서 자동으로 만든다 (규칙과 표가 어긋나지 않게)
+  (function buildVowelTable() {
+    // 구역: y 반모음이면 점음표, w 반모음이면 셋잇단음표, 나머지는 기본 길이
+    const sections = [
+      { title: '기본 길이', test: (p) => !p.y && !p.w },
+      { title: '점음표 (y 반모음)', test: (p) => p.y },
+      { title: '셋잇단음표 (w 반모음)', test: (p) => p.w },
+    ];
+    const tbody = document.querySelector('#vowelTable tbody');
+    sections.forEach((sec) => {
+      const groups = new Map();
+      HM.MEDIALS.filter((v) => sec.test(HM.VOWEL_PARTS[v])).forEach((v) => {
+        const b = HM.MEDIAL_RULES[v].beats, key = b.toFixed(4);
+        if (!groups.has(key)) groups.set(key, { beats: b, vowels: [] });
+        groups.get(key).vowels.push(v);
+      });
+      const head = tbody.insertRow();
+      head.className = 'sec';
+      const th = document.createElement('th');
+      th.colSpan = 3; th.textContent = sec.title;
+      head.appendChild(th);
+      [...groups.values()].sort((a, b) => a.beats - b.beats).forEach((g) => {
+        const info = HM.durationInfo(g.beats);
+        const tr = tbody.insertRow();
+        tr.insertCell().textContent = `${info.abbr}  ${info.name}`;
+        tr.insertCell().textContent = g.vowels.join(' ');
+        tr.insertCell().textContent = `${+g.beats.toFixed(3)}박`;
+      });
+    });
+  })();
+
+  let resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => { if (rollModel && !playing) buildRoll(); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
