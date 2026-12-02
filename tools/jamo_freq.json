@@ -1,0 +1,520 @@
+{
+  "generatedAt": "2026-12-02T10:03:26+00:00",
+  "source": "한국어 위키백과(ko.wikipedia.org) 무작위 문서 본문",
+  "pages": 2000,
+  "syllables": 1520326,
+  "withFinal": {
+    "count": 678356,
+    "ratio": 0.446191
+  },
+  "initial": [
+    {
+      "rank": 1,
+      "jamo": "ㅇ",
+      "count": 354782,
+      "ratio": 0.233359,
+      "cumulative": 0.233359
+    },
+    {
+      "rank": 2,
+      "jamo": "ㄱ",
+      "count": 163003,
+      "ratio": 0.107216,
+      "cumulative": 0.340575
+    },
+    {
+      "rank": 3,
+      "jamo": "ㅅ",
+      "count": 149459,
+      "ratio": 0.098307,
+      "cumulative": 0.438882
+    },
+    {
+      "rank": 4,
+      "jamo": "ㄷ",
+      "count": 132834,
+      "ratio": 0.087372,
+      "cumulative": 0.526254
+    },
+    {
+      "rank": 5,
+      "jamo": "ㅈ",
+      "count": 125942,
+      "ratio": 0.082839,
+      "cumulative": 0.609093
+    },
+    {
+      "rank": 6,
+      "jamo": "ㄹ",
+      "count": 113136,
+      "ratio": 0.074416,
+      "cumulative": 0.683509
+    },
+    {
+      "rank": 7,
+      "jamo": "ㅎ",
+      "count": 112459,
+      "ratio": 0.07397,
+      "cumulative": 0.757479
+    },
+    {
+      "rank": 8,
+      "jamo": "ㄴ",
+      "count": 83575,
+      "ratio": 0.054972,
+      "cumulative": 0.812451
+    },
+    {
+      "rank": 9,
+      "jamo": "ㅂ",
+      "count": 67887,
+      "ratio": 0.044653,
+      "cumulative": 0.857104
+    },
+    {
+      "rank": 10,
+      "jamo": "ㅁ",
+      "count": 67025,
+      "ratio": 0.044086,
+      "cumulative": 0.90119
+    },
+    {
+      "rank": 11,
+      "jamo": "ㅊ",
+      "count": 39475,
+      "ratio": 0.025965,
+      "cumulative": 0.927154
+    },
+    {
+      "rank": 12,
+      "jamo": "ㅌ",
+      "count": 38349,
+      "ratio": 0.025224,
+      "cumulative": 0.952379
+    },
+    {
+      "rank": 13,
+      "jamo": "ㅍ",
+      "count": 32553,
+      "ratio": 0.021412,
+      "cumulative": 0.97379
+    },
+    {
+      "rank": 14,
+      "jamo": "ㅋ",
+      "count": 22973,
+      "ratio": 0.015111,
+      "cumulative": 0.988901
+    },
+    {
+      "rank": 15,
+      "jamo": "ㄸ",
+      "count": 6786,
+      "ratio": 0.004464,
+      "cumulative": 0.993365
+    },
+    {
+      "rank": 16,
+      "jamo": "ㄲ",
+      "count": 4514,
+      "ratio": 0.002969,
+      "cumulative": 0.996334
+    },
+    {
+      "rank": 17,
+      "jamo": "ㅆ",
+      "count": 2489,
+      "ratio": 0.001637,
+      "cumulative": 0.997971
+    },
+    {
+      "rank": 18,
+      "jamo": "ㅉ",
+      "count": 2033,
+      "ratio": 0.001337,
+      "cumulative": 0.999308
+    },
+    {
+      "rank": 19,
+      "jamo": "ㅃ",
+      "count": 1052,
+      "ratio": 0.000692,
+      "cumulative": 1.0
+    }
+  ],
+  "medial": [
+    {
+      "rank": 1,
+      "jamo": "ㅏ",
+      "count": 294391,
+      "ratio": 0.193637,
+      "cumulative": 0.193637
+    },
+    {
+      "rank": 2,
+      "jamo": "ㅣ",
+      "count": 228527,
+      "ratio": 0.150314,
+      "cumulative": 0.343951
+    },
+    {
+      "rank": 3,
+      "jamo": "ㅡ",
+      "count": 193440,
+      "ratio": 0.127236,
+      "cumulative": 0.471187
+    },
+    {
+      "rank": 4,
+      "jamo": "ㅗ",
+      "count": 152432,
+      "ratio": 0.100263,
+      "cumulative": 0.57145
+    },
+    {
+      "rank": 5,
+      "jamo": "ㅓ",
+      "count": 135651,
+      "ratio": 0.089225,
+      "cumulative": 0.660675
+    },
+    {
+      "rank": 6,
+      "jamo": "ㅜ",
+      "count": 106674,
+      "ratio": 0.070165,
+      "cumulative": 0.73084
+    },
+    {
+      "rank": 7,
+      "jamo": "ㅕ",
+      "count": 89170,
+      "ratio": 0.058652,
+      "cumulative": 0.789492
+    },
+    {
+      "rank": 8,
+      "jamo": "ㅔ",
+      "count": 82689,
+      "ratio": 0.054389,
+      "cumulative": 0.843881
+    },
+    {
+      "rank": 9,
+      "jamo": "ㅐ",
+      "count": 71301,
+      "ratio": 0.046898,
+      "cumulative": 0.890779
+    },
+    {
+      "rank": 10,
+      "jamo": "ㅢ",
+      "count": 33762,
+      "ratio": 0.022207,
+      "cumulative": 0.912986
+    },
+    {
+      "rank": 11,
+      "jamo": "ㅘ",
+      "count": 32204,
+      "ratio": 0.021182,
+      "cumulative": 0.934169
+    },
+    {
+      "rank": 12,
+      "jamo": "ㅚ",
+      "count": 23164,
+      "ratio": 0.015236,
+      "cumulative": 0.949405
+    },
+    {
+      "rank": 13,
+      "jamo": "ㅛ",
+      "count": 17329,
+      "ratio": 0.011398,
+      "cumulative": 0.960803
+    },
+    {
+      "rank": 14,
+      "jamo": "ㅝ",
+      "count": 16152,
+      "ratio": 0.010624,
+      "cumulative": 0.971427
+    },
+    {
+      "rank": 15,
+      "jamo": "ㅠ",
+      "count": 12988,
+      "ratio": 0.008543,
+      "cumulative": 0.97997
+    },
+    {
+      "rank": 16,
+      "jamo": "ㅑ",
+      "count": 10807,
+      "ratio": 0.007108,
+      "cumulative": 0.987078
+    },
+    {
+      "rank": 17,
+      "jamo": "ㅟ",
+      "count": 10063,
+      "ratio": 0.006619,
+      "cumulative": 0.993697
+    },
+    {
+      "rank": 18,
+      "jamo": "ㅖ",
+      "count": 7757,
+      "ratio": 0.005102,
+      "cumulative": 0.9988
+    },
+    {
+      "rank": 19,
+      "jamo": "ㅞ",
+      "count": 1129,
+      "ratio": 0.000743,
+      "cumulative": 0.999542
+    },
+    {
+      "rank": 20,
+      "jamo": "ㅙ",
+      "count": 662,
+      "ratio": 0.000435,
+      "cumulative": 0.999978
+    },
+    {
+      "rank": 21,
+      "jamo": "ㅒ",
+      "count": 34,
+      "ratio": 2.2e-05,
+      "cumulative": 1.0
+    }
+  ],
+  "final": [
+    {
+      "rank": 1,
+      "jamo": "(없음)",
+      "count": 841970,
+      "ratio": 0.553809,
+      "cumulative": 0.553809,
+      "ratioAmongFinals": null
+    },
+    {
+      "rank": 2,
+      "jamo": "ㄴ",
+      "count": 233468,
+      "ratio": 0.153564,
+      "cumulative": 0.707373,
+      "ratioAmongFinals": 0.344167
+    },
+    {
+      "rank": 3,
+      "jamo": "ㅇ",
+      "count": 130459,
+      "ratio": 0.08581,
+      "cumulative": 0.793183,
+      "ratioAmongFinals": 0.192316
+    },
+    {
+      "rank": 4,
+      "jamo": "ㄹ",
+      "count": 120328,
+      "ratio": 0.079146,
+      "cumulative": 0.872329,
+      "ratioAmongFinals": 0.177382
+    },
+    {
+      "rank": 5,
+      "jamo": "ㄱ",
+      "count": 81729,
+      "ratio": 0.053758,
+      "cumulative": 0.926087,
+      "ratioAmongFinals": 0.120481
+    },
+    {
+      "rank": 6,
+      "jamo": "ㅁ",
+      "count": 36777,
+      "ratio": 0.02419,
+      "cumulative": 0.950277,
+      "ratioAmongFinals": 0.054215
+    },
+    {
+      "rank": 7,
+      "jamo": "ㅆ",
+      "count": 30993,
+      "ratio": 0.020386,
+      "cumulative": 0.970663,
+      "ratioAmongFinals": 0.045688
+    },
+    {
+      "rank": 8,
+      "jamo": "ㅂ",
+      "count": 19610,
+      "ratio": 0.012899,
+      "cumulative": 0.983561,
+      "ratioAmongFinals": 0.028908
+    },
+    {
+      "rank": 9,
+      "jamo": "ㅅ",
+      "count": 8644,
+      "ratio": 0.005686,
+      "cumulative": 0.989247,
+      "ratioAmongFinals": 0.012743
+    },
+    {
+      "rank": 10,
+      "jamo": "ㄶ",
+      "count": 2567,
+      "ratio": 0.001688,
+      "cumulative": 0.990935,
+      "ratioAmongFinals": 0.003784
+    },
+    {
+      "rank": 11,
+      "jamo": "ㅊ",
+      "count": 2551,
+      "ratio": 0.001678,
+      "cumulative": 0.992613,
+      "ratioAmongFinals": 0.003761
+    },
+    {
+      "rank": 12,
+      "jamo": "ㅌ",
+      "count": 2329,
+      "ratio": 0.001532,
+      "cumulative": 0.994145,
+      "ratioAmongFinals": 0.003433
+    },
+    {
+      "rank": 13,
+      "jamo": "ㄷ",
+      "count": 2067,
+      "ratio": 0.00136,
+      "cumulative": 0.995505,
+      "ratioAmongFinals": 0.003047
+    },
+    {
+      "rank": 14,
+      "jamo": "ㅄ",
+      "count": 1524,
+      "ratio": 0.001002,
+      "cumulative": 0.996507,
+      "ratioAmongFinals": 0.002247
+    },
+    {
+      "rank": 15,
+      "jamo": "ㅍ",
+      "count": 1417,
+      "ratio": 0.000932,
+      "cumulative": 0.997439,
+      "ratioAmongFinals": 0.002089
+    },
+    {
+      "rank": 16,
+      "jamo": "ㅈ",
+      "count": 1386,
+      "ratio": 0.000912,
+      "cumulative": 0.998351,
+      "ratioAmongFinals": 0.002043
+    },
+    {
+      "rank": 17,
+      "jamo": "ㅎ",
+      "count": 822,
+      "ratio": 0.000541,
+      "cumulative": 0.998892,
+      "ratioAmongFinals": 0.001212
+    },
+    {
+      "rank": 18,
+      "jamo": "ㄺ",
+      "count": 479,
+      "ratio": 0.000315,
+      "cumulative": 0.999207,
+      "ratioAmongFinals": 0.000706
+    },
+    {
+      "rank": 19,
+      "jamo": "ㄲ",
+      "count": 376,
+      "ratio": 0.000247,
+      "cumulative": 0.999454,
+      "ratioAmongFinals": 0.000554
+    },
+    {
+      "rank": 20,
+      "jamo": "ㄼ",
+      "count": 342,
+      "ratio": 0.000225,
+      "cumulative": 0.999679,
+      "ratioAmongFinals": 0.000504
+    },
+    {
+      "rank": 21,
+      "jamo": "ㄻ",
+      "count": 249,
+      "ratio": 0.000164,
+      "cumulative": 0.999843,
+      "ratioAmongFinals": 0.000367
+    },
+    {
+      "rank": 22,
+      "jamo": "ㅀ",
+      "count": 192,
+      "ratio": 0.000126,
+      "cumulative": 0.999969,
+      "ratioAmongFinals": 0.000283
+    },
+    {
+      "rank": 23,
+      "jamo": "ㄵ",
+      "count": 34,
+      "ratio": 2.2e-05,
+      "cumulative": 0.999991,
+      "ratioAmongFinals": 5e-05
+    },
+    {
+      "rank": 24,
+      "jamo": "ㄳ",
+      "count": 8,
+      "ratio": 5e-06,
+      "cumulative": 0.999997,
+      "ratioAmongFinals": 1.2e-05
+    },
+    {
+      "rank": 25,
+      "jamo": "ㄿ",
+      "count": 2,
+      "ratio": 1e-06,
+      "cumulative": 0.999998,
+      "ratioAmongFinals": 3e-06
+    },
+    {
+      "rank": 26,
+      "jamo": "ㅋ",
+      "count": 2,
+      "ratio": 1e-06,
+      "cumulative": 0.999999,
+      "ratioAmongFinals": 3e-06
+    },
+    {
+      "rank": 27,
+      "jamo": "ㄾ",
+      "count": 1,
+      "ratio": 1e-06,
+      "cumulative": 1.0,
+      "ratioAmongFinals": 1e-06
+    },
+    {
+      "rank": 28,
+      "jamo": "ㄽ",
+      "count": 0,
+      "ratio": 0.0,
+      "cumulative": 1.0,
+      "ratioAmongFinals": 0.0
+    }
+  ]
+}

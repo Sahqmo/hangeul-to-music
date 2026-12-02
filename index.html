@@ -45,6 +45,12 @@
       <label class="field-label" for="scale">스케일</label>
       <select id="scale"></select>
     </div>
+    <div class="field narrow">
+      <span class="field-label">음 모드</span>
+      <label class="mode-switch" title="간단 모드(끔): 장조의 5음(펜타토닉)만 쓰고 4도·7도는 접어서 연주 / 자유 모드(켬): 접는 음 없이 ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ 이 1·2·3·4·5·6·7도를 그대로 연주">
+        <input id="freeMode" type="checkbox"><span class="track" aria-hidden="true"></span> <span id="freeModeName">간단 모드</span>
+      </label>
+    </div>
     <div class="field">
       <label class="field-label" for="rhythm">리듬</label>
       <select id="rhythm">
@@ -73,6 +79,17 @@
   </div>
 
   <div class="topbar-end">
+    <div class="actions file-actions">
+      <button id="save" class="btn ghost small" type="button" title="지금 악보(글자와 설정)를 JSON 파일로 저장">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        저장
+      </button>
+      <button id="load" class="btn ghost small" type="button" title="저장해 둔 악보 JSON 파일 불러오기">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        불러오기
+      </button>
+      <input id="loadFile" type="file" accept=".json,application/json" hidden>
+    </div>
     <div class="actions">
       <button id="play" class="btn primary" type="button">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
@@ -96,19 +113,45 @@
   <p class="rule-lead">한 글자(음절) = 음 하나. 초성이 높이, 중성이 길이를 정하고, 종성이 옥타브를 옮기거나 코드를 붙입니다.</p>
 
   <h3>초성 → 음 높이 <small>(C Major 기준 도수)</small></h3>
+  <div id="freeRules" hidden>
+    <p style="margin-top:0"><b>자유 모드</b>: 접는 음 없이 <b>7음 전부</b>를 그대로 연주합니다. 4도(파)·7도(시)도 그 음이 그대로 울립니다.</p>
+    <table>
+      <thead><tr><th>도수</th><th>평음</th><th>격음<br><small>+1옥타브</small></th></tr></thead>
+      <tbody>
+        <tr><td>1 도</td><td>ㄱ</td><td>ㅋ</td></tr>
+        <tr><td>2 레</td><td>ㄴ</td><td>–</td></tr>
+        <tr><td>3 미</td><td>ㄷ</td><td>ㅌ</td></tr>
+        <tr><td>4 파</td><td>ㄹ</td><td>–</td></tr>
+        <tr><td>5 솔</td><td>ㅁ</td><td>–</td></tr>
+        <tr><td>6 라</td><td>ㅂ</td><td>ㅍ</td></tr>
+        <tr><td>7 시</td><td>ㅅ ㅈ</td><td>ㅊ</td></tr>
+      </tbody>
+    </table>
+    <p>ㅈ·ㅊ도 접지 않고 7도(시)로 울립니다. 받침 ㅇ(접지 않은 원래 음)은 효과가 없고, <b>?</b>는 4도·7도 자리도 건너뛰지 않고 한 칸씩 올립니다.</p>
+  </div>
+  <div id="pentaRules">
+  <p style="margin-top:0"><b>간단 모드</b>: 기본 음은 장조의 <b>5음(도·레·미·솔·라)</b>입니다. 반음 충돌을 만드는 4도(파)·7도(시)는 소리 내지 않고, 이웃 음으로 <b>접어서</b> 연주합니다.</p>
   <table>
     <thead><tr><th>도수</th><th>평음</th><th>격음<br><small>+1옥타브</small></th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>ㄱ</td><td>ㅋ</td></tr>
-      <tr><td>2</td><td>ㄴ</td><td>–</td></tr>
-      <tr><td>3</td><td>ㄷ</td><td>ㅌ</td></tr>
-      <tr><td>4</td><td>ㄹ</td><td>–</td></tr>
-      <tr><td>5</td><td>ㅁ</td><td>–</td></tr>
-      <tr><td>6</td><td>ㅂ</td><td>ㅍ</td></tr>
-      <tr><td>7</td><td>ㅅ ㅈ</td><td>ㅊ</td></tr>
+      <tr><td>1 도</td><td>ㄱ</td><td>ㅋ</td></tr>
+      <tr><td>2 레</td><td>ㄴ</td><td>–</td></tr>
+      <tr><td>3 미</td><td>ㄷ</td><td>ㅌ</td></tr>
+      <tr><td>5 솔</td><td>ㅁ</td><td>–</td></tr>
+      <tr><td>6 라</td><td>ㅂ</td><td>ㅍ</td></tr>
     </tbody>
   </table>
-  <p><b>ㅇ · ㅎ</b>은 새 음정 없이 직전 음을 반복합니다(첫 글자면 1도). ㅎ은 여리게 연주합니다.</p>
+  <table style="margin-top:12px">
+    <tbody>
+      <tr><th>ㄹ</th><td><b>4도(파) → 5도(솔)</b></td></tr>
+      <tr><th>ㅅ</th><td><b>7도(시) → 위의 1도(도)</b></td></tr>
+      <tr><th>ㅈ · ㅊ</th><td><b>7도(시) → 6도(라)</b> <small>(ㅊ은 +1옥타브)</small></td></tr>
+    </tbody>
+  </table>
+  <p>접힌 음이 그 글자의 음입니다. 글자 칩에는 <b>7→1</b>처럼 접히는 방향이 표시됩니다.</p>
+  </div>
+  <p><b>ㅇ</b>은 새 음 없이 <b>앞의 음을 자기 모음 길이만큼 이어 늘입니다</b>(이음). 예) <b>가아</b> = 가의 2박 + 아의 2박 = 4박 동안 한 음이 울림. 따옴표 안에서는 한 칸 분량만큼 늘어납니다. 앞이 스타카토 음이면 쉼만 길어지고, ㅎ 쉼이면 쉼이 길어집니다. 글 맨 앞이나 줄바꿈 바로 뒤처럼 이을 음이 없으면 그만큼 쉽니다. ㅇ 글자 자신의 받침은 길이에 영향이 없고, 아래 종성 항목의 <b>붙여 쓰기</b>로만 앞 음에 효과를 더합니다.</p>
+  <p><b>ㅎ</b>은 소리를 내지 않고 <b>모음 길이만큼 쉽니다</b>. 받침이 있어도 옥타브·코드 효과는 없습니다.</p>
 
   <h3>쌍자음 → 검은 건반 <small id="tenseKey"></small></h3>
   <p style="margin-top:0">쌍자음 5개는 <b>스케일에 속하지 않는 음 5개</b>를 낮은 음부터 순서대로 맡습니다. C Major에서는 정확히 검은 건반 5개입니다. 길이는 일반 글자와 같고, 더 세게(악센트) 연주합니다.</p>
@@ -119,45 +162,58 @@
   <p style="margin-top:0">모음을 <b>핵모음 + 변형</b>으로 나눠 길이를 정합니다. 입이 크게 벌어질수록 길고, 소리가 더 움직일수록 변형이 붙습니다.</p>
   <table>
     <tbody>
-      <tr><th>① 핵모음<br><small>기본 길이</small></th><td>ㅣ ㅜ = 32분 · ㅡ ㅗ = 16분<br>ㅓ = 8분 · ㅏ = 4분</td></tr>
+      <tr><th>① 핵모음<br><small>기본 길이</small></th><td>ㅣ ㅜ = 16분 · ㅡ ㅗ = 8분<br>ㅓ = 4분 · ㅏ = 2분</td></tr>
       <tr><th>② ㅣ로 끝남<br><small>ㅐ ㅔ ㅚ ㅟ ㅢ</small></th><td>한 단계 긴 음표 (×2)</td></tr>
       <tr><th>③ y 반모음<br><small>ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ</small></th><td><b>점음표</b> (×1.5)</td></tr>
-      <tr><th>④ w 반모음<br><small>ㅘ ㅝ ㅙ ㅞ</small></th><td>ㅗ/ㅜ 길이의 <b>셋잇단음표</b> (×⅔)</td></tr>
+      <tr><th>④ w 반모음<br><small>ㅘ ㅝ ㅙ ㅞ</small></th><td>ㅗ/ㅜ보다 한 단계 긴 음표의 <b>셋잇단음표</b> (×2 × ⅔)</td></tr>
     </tbody>
   </table>
-  <p>예) ㅓ=8분 → ㅔ=4분(②), ㅕ=점8분(③), ㅏ=4분 → ㅒ=점2분(②+③).</p>
-  <p><b>온음표</b>는 모음으로 만들지 않습니다. 가장 긴 ㅐ(2분음표) 뒤에 <b>~~</b>를 붙입니다(2박 + 1박 + 1박 = 4박, 정렬 단위가 4분음표일 때).</p>
+  <p>예) ㅓ=4분 → ㅔ=2분(②), ㅕ=점4분(③), ㅏ=2분 → ㅒ=점온음표(②+③), ㅜ=16분 → ㅝ=8분 셋잇단(④).</p>
+  <p><b>온음표</b>는 가장 긴 모음 ㅐ(4박)입니다. 더 늘리고 싶으면 뒤에 <b>~</b>를 붙입니다.</p>
   <table id="vowelTable">
     <thead><tr><th>음표</th><th>모음</th><th>박</th></tr></thead>
     <tbody></tbody>
   </table>
   <p>표기: <b>8.</b> = 점8분음표 · <b>4³</b> = 4분 셋잇단음표. 글자 칩에도 같은 약어가 표시됩니다.</p>
 
-  <h3>종성(받침) → 옥타브 · 코드</h3>
+  <h3>종성(받침) → 옥타브 · 반음 · 코드 · 연주 방식</h3>
   <table>
     <tbody>
       <tr><th>ㄱ</th><td>옥타브 1개 위 (+1)</td></tr>
       <tr><th>ㄷ</th><td>옥타브 1개 아래 (−1)</td></tr>
       <tr><th>ㅋ</th><td>옥타브 2개 위 (+2)</td></tr>
       <tr><th>ㅌ</th><td>옥타브 2개 아래 (−2)</td></tr>
+      <tr><th>ㅂ</th><td>반음 1개 올림 (+1)</td></tr>
+      <tr><th>ㅈ</th><td>반음 1개 내림 (−1)</td></tr>
+      <tr><th>ㅍ</th><td>반음 2개 올림 (+2)</td></tr>
+      <tr><th>ㅊ</th><td>반음 2개 내림 (−2)</td></tr>
+      <tr><th>ㅅ</th><td><b>스타카토</b>: 소리는 0.25박만 내고, 글자의 남은 길이는 쉼 (~ 로도 늘어나지 않음)</td></tr>
+      <tr><th>ㅆ</th><td><b>길이 절반</b>: 이 글자의 길이를 절반으로 줄임 (줄어든 만큼 다음 글자가 일찍 시작, 따옴표 안에서는 고정된 길이의 절반)</td></tr>
+      <tr><th>ㅇ</th><td><b>접지 않은 원래 음</b>: ㄹ ㅅ ㅈ ㅊ 는 접지 않고 파·시 그대로 연주. 접히지 않는 글자(도·레·미·솔·라)는 효과 없음</td></tr>
       <tr><th>ㅎ</th><td><b>코드</b>: 이 글자의 음을 근음으로 한 3화음을 한 옥타브 아래에서 같은 길이로 함께 연주</td></tr>
       <tr><th>그 외</th><td>영향 없음</td></tr>
     </tbody>
   </table>
-  <p>받침 글자 그대로 봅니다(ㄳ ㄺ 같은 겹받침은 영향 없음). 격음 초성의 +1 옥타브와는 더해지고, 뒤따르는 ㅇ·ㅎ은 이렇게 옮겨진 음을 그대로 반복합니다. 받침의 길이·연주 방식 효과는 아직 쓰이지 않습니다.</p>
-  <p><b>ㅎ 코드</b>: 스케일 안의 음이면 스케일에서 한 칸씩 건너뛰어 쌓은 다이어토닉 3화음입니다. C Major에서 <b>갛</b> = C 멜로디 + Cmaj(C·E·G), <b>닿</b> = E 멜로디 + Emin(E·G·B). 스케일 밖의 음(쌍자음)은 장3화음을 쌓습니다.</p>
+  <p>받침 글자 그대로 봅니다(ㄳ ㄺ 같은 다른 받침은 영향 없음). 격음 초성의 +1 옥타브와는 더해지고, 반음 이동은 옥타브 이동과 따로 더해집니다(예: 갑 = 도♯). ㅇ 초성 글자는 자기 받침으로는 효과를 내지 못하고, 아래 붙여 쓰기로만 앞 음에 효과를 더합니다.</p>
+  <p><b>붙여 쓰기</b>: 받침 하나에는 효과를 하나만 걸 수 있으니, <b>ㅇ 초성 글자를 뒤에 붙여</b> 효과를 더합니다. 소리 나는 글자 바로 뒤에 띄어 쓰지 않고 붙인 ㅇ 글자에 효과가 있는 받침이 있으면, 그 받침의 효과를 앞 글자의 음에 더하고 <b>그 글자의 모음 길이만큼 음도 이어 늘입니다</b>. 예) <b>갘앗</b> = ㅋ(+2옥타브)과 ㅅ(스타카토)을 한 음에 더하고 ㅏ 길이(2박)만큼 이어짐, <b>갘옷</b> = 같은 효과에 ㅗ 길이만큼 이어짐. 모음이 <b>ㅡ</b>이면(<b>갘읏</b>) 길이는 그대로 두고 효과만 더합니다. 옥타브·반음은 합산되고, 더 붙여 써도(갘읏앋) 같은 앞 글자에 계속 더해집니다. 공백·기호가 끼거나, 받침이 없거나 효과가 없는 받침(ㄴ ㅁ 등)이면 효과 없이 이어 늘이기만 합니다. 글자 칩에는 이음 글자가 따로 표시되고, 입력창에서는 효과를 더한 묶음에 노란 밑줄이 그어집니다.</p>
+  <p><b>ㅎ 코드</b>: 스케일 안의 음이면 스케일에서 한 칸씩 건너뛰어 쌓은 다이어토닉 3화음입니다. C Major에서 <b>갛</b> = C 멜로디 + Cmaj(C·E·G), <b>닿</b> = E 멜로디 + Emin(E·G·B). 스케일 밖의 음(쌍자음)은 장3화음을 쌓습니다. 접히는 글자(ㄹ ㅅ ㅈ ㅊ)는 접힌 음이 근음입니다.</p>
 
   <h3>문장 부호 · 기타</h3>
   <table>
     <tbody>
-      <tr><th>공백</th><td>0.5박 쉼</td></tr>
-      <tr><th>,</th><td>1박 쉼</td></tr>
-      <tr><th>줄바꿈</th><td>2박 쉼</td></tr>
-      <tr><th>.</th><td>으뜸음(1도)으로 해소 + 1박 쉼</td></tr>
-      <tr><th>?</th><td>직전 음을 한 칸 올림</td></tr>
+      <tr><th>공백</th><td>쉼 없음 (띄어쓰기는 연주에 영향 없음)</td></tr>
+      <tr><th>, . …</th><td>연주에 영향 없음 (쉼이 아님)</td></tr>
+      <tr><th>줄바꿈</th><td><b>다음 마디 첫 박까지</b> 쉼. 다음 줄은 항상 마디 처음에서 시작. 줄이 마디 선에서 딱 끝나면 쉼 없이 넘어가고, 빈 줄은 한 마디를 통째로 쉼</td></tr>
+      <tr><th>" " · ' '</th><td><b>구간 표시</b>: 따옴표 안에 아래 <b>(아)</b> 같은 소괄호 표시를 써서 그 구간의 음표(와 ㅎ 쉼) 길이를 고정하거나 음정을 바꿈. 표시가 없으면(또는 처음~첫 표시 전) 글자 본래 길이 그대로. 고정된 음은 받침으로 늘어나지 않음(<b>~</b>로는 늘일 수 있음). 큰따옴표 안에 작은따옴표를 겹쳐 쓸 수 있고, 안쪽 따옴표가 정한 값이 우선</td></tr>
+      <tr><th>(아)</th><td>따옴표 안에서 소괄호로 감싼 <b>ㅇ 초성 글자</b>를 쓰면, <b>그 뒤부터 다음 (ㅇ 글자)가 나오기 전까지</b> 그 글자 모음의 길이로 고정. 예) <b>"(아)가나(오)다라"</b> → 가·나 2박씩, 다·라 8분씩. 중성이 <b>ㅡ</b>이면 <b>(으)</b> 길이 고정을 풀고 각 글자가 적힌 모음 길이 그대로(<b>"(아)가나(으)다라"</b> → 다·라는 원래 길이). 따옴표 처음에 표시가 없어도 같음(첫 표시부터 고정 시작). ㅇ 초성이 없는 (ㅏ) 같은 것은 표시가 아님. 소리는 없고, 따옴표 밖에서는 효과 없음.
+        <br>소괄호 글자에 <b>받침 ㄱ ㅋ ㄷ ㅌ(옥타브) · ㅂ ㅍ ㅈ ㅊ(반음)</b>이 있으면 그 구간의 <b>모든 음</b>에 같은 음정 변화도 적용. 예) <b>"(옥)가나다"</b> → 모두 8분 길이에 1옥타브 위, <b>"(윽)가나다"</b> → 글자 본래 길이로 1옥타브 위, <b>"(앋)가나다"</b> → 2박에 1옥타브 아래. 표시가 나올 때마다 길이와 음정 변화가 통째로 바뀌고, 받침이 없는 (아)는 음정 변화를 없앰. 다른 받침(ㄴ ㅅ 등)은 무시</td></tr>
+      <tr><th>{ }</th><td><b>무한 반복</b>: 정지를 누를 때까지 중괄호 안을 되풀이. } 뒤의 글자는 연주되지 않음</td></tr>
+      <tr><th>{ (N) }</th><td><b>구간 반복</b>: 중괄호 안에 <b>(숫자)</b>가 있으면 무한 반복 대신 그 구간을 <b>N번</b> 연주하고 다음으로 넘어감(0번이면 연주하지 않음, 최대 99). 중괄호를 겹쳐 쓸 수 있음. 예) <b>{{가나(2)}{다라(3)}}</b> → 가나 두 번, 다라 세 번을 한 바퀴로 해서 무한 반복. 안쪽에 무한 반복이 있으면 되풀이하지 않고, 둘 이상의 (숫자)는 첫 번째만 쓰임. 중괄호 밖의 (숫자)는 효과 없음</td></tr>
+      <tr><th>[1 ] [2 ]</th><td><b>병렬 트랙</b>: 대괄호 <b>바로 뒤의 첫 글자가 숫자</b>(0~9)이면 그 번호의 트랙(숫자로 시작하지 않는 [ 는 무시). 번호가 다른 블록은 이어 붙지 않고 <b>같은 박에서 동시에</b> 연주. 예) <b>[1 가나다라] [2 갛 낳]</b> → 멜로디와 ㅎ 받침 코드가 함께 울림. 번호가 같은 블록은 그 트랙 안에서 차례로 이어지고, 공백·줄바꿈만 사이에 둔 블록들이 한 묶음(묶음 뒤의 글은 가장 긴 트랙이 끝난 뒤에 이어짐). 안쪽 글자 규칙은 똑같이 적용되고, 안쪽의 중괄호도 그 트랙에 그대로 적용(<b>{…(N)}</b>은 그 트랙에서 N번, <b>{…}</b>는 그 트랙만 정지할 때까지 되풀이하고 다른 트랙은 한 번만 연주). 숫자는 번호로만 쓰이고 음이 되지 않음. 번호가 가장 작은 트랙이 글자 띠에 나오고, 나머지 트랙은 시간이 겹치므로 피아노 롤에서 보라색 막대로만 보임</td></tr>
+      <tr><th>?</th><td>직전 음을 한 칸 올림 (4도·7도 자리는 건너뜀)</td></tr>
       <tr><th>!</th><td>직전 음에 강세</td></tr>
       <tr><th>~</th><td>직전 음을 <b>다음 그리드 선까지 늘려서</b> 다음 글자가 그리드에 맞춰 시작하게 함. 이미 그리드 위에서 끝났다면 <b>한 칸 더</b> 늘어나므로, 겹쳐 쓰면(~~) 한 칸씩 계속 늘어남. 그리드 간격은 위쪽 "~ 정렬"에서 정함</td></tr>
-      <tr><th>영문·숫자</th><td>값 % 7 로 도수 지정 (0.5박)</td></tr>
+      <tr><th>영문·숫자</th><td>값 % 7 로 도수 지정 (1박). 4도·7도는 ㄹ·ㅅ처럼 이웃 음으로 접힘 (자유 모드에서는 접지 않음)</td></tr>
       <tr><th>ㅋㅋㅋ ㅠㅠ</th><td>자모 단독 입력도 연주</td></tr>
     </tbody>
   </table>
@@ -169,14 +225,24 @@
       <tr><th>8비트 드럼</th><td>하이햇 8분음표 · 킥 1박·3박·3박 뒤 · 스네어 2박·4박</td></tr>
     </tbody>
   </table>
-  <p>멜로디는 첫 박에서 시작하고, 반주는 마지막 마디가 끝날 때까지 이어집니다.</p>
+  <p>짝이 맞지 않는 따옴표·중괄호·대괄호는 무시합니다. 맨 아래 글자 띠는 입력한 글 그대로가 아니라 <b>실제로 연주되는 순서의 노트</b>를 한 줄로 보여 줍니다: 구간 반복 <b>{…(N)}</b>은 되풀이된 만큼 펼쳐지고, 무한 반복은 한 바퀴만 나오며 구간의 처음과 끝에 <b>‖: :‖</b>가 표시됩니다. 따옴표 <b>⌈ ⌋</b>·<b>[1 ]</b>·소괄호 표시는 입력한 자리 그대로 구간의 처음과 끝에 한 번씩 나옵니다. 단독 트랙이거나 번호가 가장 작은 트랙만 띠에 나오고, 나머지 트랙(과 그 안의 기호)은 나오지 않습니다.</p>
+  <p>멜로디는 첫 박에서 시작하고, 반주는 마지막 마디가 끝날 때까지 이어집니다. 무한 반복 중에는 반주도 멈추지 않고 계속됩니다.</p>
 </aside>
 
 <main class="editor">
   <label class="sr-only" for="text">문장</label>
-  <textarea id="text" spellcheck="false" placeholder="여기에 한글 문장을 입력하세요">안녕하세요 반갑습니다.</textarea>
+  <div class="input-wrap">
+    <div id="textMirror" class="mirror" aria-hidden="true"></div>
+    <textarea id="text" spellcheck="false" placeholder="여기에 한글 문장을 입력하세요">안녕하세요 반갑습니다.</textarea>
+  </div>
   <div class="editor-foot">
-    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
+    <label class="color-toggle" title="끄면 ㅎ 초성·따옴표·중괄호·대괄호도 모두 같은 글자색으로 보입니다 (노란 밑줄은 그대로)">
+      <input id="colorToggle" type="checkbox" checked> 글자 색 강조
+    </label>
+    <label class="color-toggle" title="재생할 때 지금 울리는 글자를 입력창에서 약하게 깜빡입니다">
+      <input id="flashToggle" type="checkbox" checked> 연주 깜빡임
+    </label>
+    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <mark class="legend-merge">노란 밑줄</mark>은 ㅇ 글자를 붙여 받침 효과를 더한 한 음(예: 갘앗), 흐린 글자는 ㅎ 초성(쉼), <span class="legend-sym">노란 글자</span>는 구간 기호(따옴표·중괄호·대괄호)와 (아) 같은 길이 표시입니다. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
     <span>피아노 음원: Salamander Grand Piano (Alexander Holm), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
   </div>
 </main>
@@ -198,6 +264,8 @@
       <span><i class="dot melody"></i>멜로디</span>
       <span><i class="dot chroma"></i>쌍자음(스케일 밖의 음)</span>
       <span id="legendChord" hidden><i class="dot chord"></i>ㅎ 받침 코드</span>
+      <span id="legendLoop" hidden><i class="dot loop"></i>무한 반복 구간</span>
+      <span id="legendPar" hidden><i class="dot par"></i>병렬 트랙 [2 …]</span>
       <span id="legendRhythm"><i class="dot kick"></i>리듬(맨 아래 줄)</span>
       <span>막대 색이 진할수록 세게 연주합니다</span>
     </div>
@@ -218,7 +286,8 @@
   const $ = (id) => document.getElementById(id);
   const el = { text: $('text'), root: $('root'), scale: $('scale'), grid: $('grid'), timbre: $('timbre'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
                vol: $('vol'), volOut: $('volOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
-               view: $('view'), viewCard: $('viewCard'), dock: $('dock'), theme: $('themeToggle') };
+               view: $('view'), viewCard: $('viewCard'), dock: $('dock'), theme: $('themeToggle'), mirror: $('textMirror'),
+               save: $('save'), load: $('load'), loadFile: $('loadFile'), colorToggle: $('colorToggle'), free: $('freeMode'), flashToggle: $('flashToggle') };
 
   /* ───────────── 악기 ─────────────
    * 악기 = playNote(ctx, dest, note) 함수. 반환값은 정지할 때 호출할 stop() 함수.
@@ -292,7 +361,7 @@
 
     const sounding = n.shape === 'staccato' ? n.dur * 0.5 : n.dur;
     const t = n.t, end = t + sounding;
-    const rel = 0.22;                                      // 건반을 뗄 때의 짧은 여운
+    const rel = n.shape === 'grace' ? 0.05 : 0.22;         // 건반을 뗄 때의 짧은 여운 (스치는 꾸밈음은 해소 음 밑에서 울리지 않게 빨리 끊는다)
     const peak = 0.9 * n.vel;
     g.gain.setValueAtTime(peak, t);
     g.gain.setValueAtTime(peak, end);
@@ -393,17 +462,48 @@
   let compiled = null;        // { slots, totalBeats }
   let chipEls = [];           // slot index → DOM element | null
 
+  // 도수 표시는 선택한 스케일 안에서 몇 번째 음인지 (5음·6음 스케일에서도 맞게)
+  const degLabel = (abs) => { const n = HM.SCALES[el.scale.value].steps.length; return ((abs % n) + n) % n + 1; };
+  // 꾸밈음이 붙은 글자는 "스치는 도수→해소된 도수" (예: 7→1)
+  const pitchLabel = (it) => (it.black != null ? '♯' : it.gdeg != null ? `${degLabel(it.gdeg)}→${degLabel(it.deg)}` : String(degLabel(it.deg)));
+
+  // 옥타브·반음 변화를 "옥타브 +1 · 반음 −2" 처럼 적는다 (둘 다 0 이면 빈 문자열)
+  const pitchChangeLabel = (oct, semi) => [
+    oct ? `옥타브 ${oct > 0 ? '+' : '−'}${Math.abs(oct)}` : '',
+    semi ? `반음 ${semi > 0 ? '+' : '−'}${Math.abs(semi)}` : '',
+  ].filter(Boolean).join(' · ');
+
   function tooltip(slot) {
     const it = slot.item;
     if (it.kind !== 'syl') return '';
     const bits = [it.jamo];
+    if (slot.trackId != null) bits.push(`트랙 ${slot.trackId}`);
     if (it.black != null) bits.push(`스케일 밖의 음 ${it.black + 1}번째 → ${HM.noteName(slot.midi)}`);
-    else bits.push(`도수 ${((it.deg % 7) + 1)}${it.oct ? ' (+옥타브)' : ''} → ${HM.noteName(slot.midi)}`);
-    const dur = HM.durationInfo(it.beats);
-    bits.push(`${dur.name} (${+it.beats.toFixed(3)}박)`);
+    else bits.push(`도수 ${pitchLabel(it)}${it.oct ? ' (+옥타브)' : ''} → ${HM.noteName(slot.midi)}`);
+    if (slot.ornament) {
+      const from = HM.noteName(slot.ornament.fromMidi), to = HM.noteName(slot.midi);
+      bits.push(slot.ornament.folded
+        ? `${from}(4도·7도)는 ${to}로 접어서 연주`
+        : slot.ornament.skipped
+        ? `꾸밈음 ${from} → 해소 ${to} (글자가 너무 짧아 꾸밈음 없이 ${to}만 연주)`
+        : `꾸밈음 ${from} → 해소 ${to} (꾸밈음 ${+slot.ornament.beats.toFixed(3)}박)`);
+    }
+    const base = (slot.fixedBeats != null ? slot.fixedBeats : it.beats) / (it.half ? 2 : 1);   // 따옴표 안이면 고정된 길이, ㅆ 받침이면 그 절반
+    const dur = HM.durationInfo(base);
+    bits.push(`${dur.name} (${+base.toFixed(3)}박)`);
+    if (slot.fixedBeats != null) bits.push(`따옴표 안: 길이 ${+slot.fixedBeats.toFixed(3)}박으로 고정 (글자 본래 길이 ${+it.beats.toFixed(3)}박)`);
+    if (slot.quoteOct || slot.quoteSemi) bits.push(`따옴표 안: ${pitchChangeLabel(slot.quoteOct, slot.quoteSemi)} 적용`);
     if (slot.stretch) bits.push(`~ : ${+slot.stretch.toFixed(3)}박 더 이어짐 (${el.grid.selectedOptions[0].textContent} 단위 그리드에 맞춤, 총 ${+slot.beats.toFixed(3)}박)`);
-    else if (slot.beats !== it.beats) bits.push(`받침으로 ${+slot.beats.toFixed(3)}박까지 늘어남`);
+    else if (slot.beats !== base) bits.push(`받침으로 ${+slot.beats.toFixed(3)}박까지 늘어남`);
+    if (it.mods) bits.push(`붙은 글자 ${it.mods.map((m) => `${m.ch}(받침 ${m.final})`).join(' ')}: ㅇ 초성이라 새 음 없이 받침 효과를 더함`);
+    if (slot.tieBeats) bits.push(`ㅇ 이음: ${+slot.tieBeats.toFixed(3)}박 더 이어짐 (소리는 총 ${+(slot.sustainEnd).toFixed(3)}박)`);
     if (it.finalOct) bits.push(`받침: 옥타브 ${it.finalOct > 0 ? '+' : '−'}${Math.abs(it.finalOct)}`);
+    if (it.finalSemi) bits.push(`받침: 반음 ${it.finalSemi > 0 ? '+' : '−'}${Math.abs(it.finalSemi)}`);
+    if (it.staccato) bits.push(slot.notes.some((n) => n.fixed && n.dur < slot.beats - 1e-6)
+      ? `받침 ㅅ: 스타카토 (0.25박만 울리고 ${+(slot.beats - slot.notes.find((n) => n.fixed).dur).toFixed(3)}박은 쉼)`
+      : '받침 ㅅ: 스타카토 (글자가 0.25박이라 길이 변화 없음)');
+    if (it.half) bits.push(`받침 ㅆ: 길이 절반 (${+(slot.beats - (slot.stretch || 0)).toFixed(3)}박)`);
+    if (it.unfolded) bits.push('받침 ㅇ: 접지 않은 원래 음');
     if (slot.chord) bits.push(`받침 ㅎ: 코드 ${slot.chord.name} (${slot.chord.midis.map(HM.noteName).join(' ')})`);
     if (it.grace) bits.push('꾸밈음');
     if (it.slide) bits.push('슬라이드');
@@ -431,36 +531,196 @@
     });
   }
 
+  /* 입력창 표시: textarea 는 글자 일부에만 색을 칠할 수 없으므로, 입력창 글자는 투명하게 두고(커서만 보임)
+   * 그 뒤에 같은 글자를 깐 층(미러)이 실제로 보이는 글자를 그린다. 미러에서 parse 가 알려 준 위치마다 모양을 입힌다:
+   *   ㅇ 글자를 붙여 받침 효과를 더한 글자 묶음(앞 글자 + 붙은 ㅇ 글자들) → 노란 밑줄 (mark)
+   *   ㅎ 초성 글자(쉼)                                                      → 흐리게 (.dim)
+   *   따옴표·중괄호·대괄호 트랙(구간 기호)                                    → 노란 글자 (.sym) */
+  let noteEls = new Map();                                // 입력창 미러의 소리 나는 글자 항목 → 요소 (연주 깜빡임용)
+  function updateMirror(items) {
+    const text = el.text.value;
+    const leaves = [];                                   // 입힐 구간 { a(시작), b(끝), cls, item? } — items 가 글 순서라 이미 정렬돼 있고 서로 겹치지 않는다
+    const groups = [];                                   // 노란 밑줄로 묶을 구간 { a, b } (leaves 의 경계와 맞아떨어진다)
+    for (const it of items) {
+      if (it.kind === 'syl' || it.kind === 'tie') {
+        if (it.kind === 'syl' && it.mods) {
+          const lastMod = it.mods[it.mods.length - 1];
+          groups.push({ a: it.at, b: lastMod.at + lastMod.ch.length });
+        }
+        leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'n', item: it });    // 소리 나는 글자: 연주할 때 깜빡일 수 있다
+      } else if (it.hRest) {
+        leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'dim' });
+      } else if (it.kind === 'mark' || it.kind === 'len' || it.kind === 'cnt') {
+        leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'sym' });   // 따옴표·중괄호·[숫자·]·(아)
+      }
+    }
+    el.mirror.textContent = '';
+    noteEls = new Map();
+    let pos = 0, gi = 0, parent = el.mirror, groupEnd = -1;
+    const addText = (upto) => { if (upto > pos) parent.appendChild(document.createTextNode(text.slice(pos, upto))); };
+    for (const lf of leaves) {
+      if (lf.a < pos) continue;                          // 겹치는 구간은 건너뛴다
+      addText(lf.a);
+      while (gi < groups.length && groups[gi].a < lf.a) gi++;
+      if (parent === el.mirror && gi < groups.length && groups[gi].a === lf.a) {
+        parent = document.createElement('mark'); groupEnd = groups[gi].b;
+        el.mirror.appendChild(parent);
+      }
+      const node = document.createElement('span');
+      node.className = lf.cls;
+      node.textContent = text.slice(lf.a, lf.b);
+      parent.appendChild(node);
+      if (lf.item) noteEls.set(lf.item, node);
+      pos = lf.b;
+      if (parent !== el.mirror && pos >= groupEnd) parent = el.mirror;
+    }
+    addText(text.length);
+    el.mirror.appendChild(document.createTextNode('​'));   // 끝의 빈 줄도 입력창과 같이 한 줄로 치도록
+    syncMirror();
+  }
+  /* 연주 중인 글자를 입력창에서 약하게 깜빡인다 (CSS 애니메이션을 처음부터 다시 시작) */
+  function flashNote(item) {
+    const node = noteEls.get(item);
+    if (!node) return;
+    node.classList.remove('flash');
+    void node.offsetWidth;
+    node.classList.add('flash');
+  }
+  // 입력창에 세로 스크롤바가 생기면 글이 들어가는 폭이 줄어드니, 미러도 같은 폭만큼 오른쪽 여백을 늘려 줄바꿈 위치를 맞춘다
+  function syncMirror() {
+    const ta = el.text;
+    el.mirror.style.paddingRight = (parseFloat(getComputedStyle(ta).paddingRight) + (ta.offsetWidth - ta.clientWidth)) + 'px';
+    el.mirror.scrollTop = ta.scrollTop;
+  }
+
   function render() {
     updateTenseTable();
-    compiled = HM.schedule(HM.parse(el.text.value), options());
+    const items = HM.parse(el.text.value, { free: el.free.checked });
+    updateMirror(items);
+    compiled = HM.schedule(items, options());
+    compiled.all = compiled.slots.concat(compiled.parSlots);     // 멜로디 slot 다음에 병렬 트랙 slot (칩·재생 표시는 이 순서의 번호로 짝지음)
+    // 글자 띠: 입력한 글이 아니라 "실제로 연주되는 순서"의 멜로디 줄(단독 트랙이거나 번호가 가장 작은 트랙)을 한 줄로 보여 준다.
+    // 구간 반복 {…(N)} 은 되풀이된 만큼 펼쳐지고, 무한 반복은 한 바퀴만 나온다. 나머지 병렬 트랙은 시간이 겹치므로 띠에서 빼고(롤에서 보라색으로 보임),
+    // 그 트랙 안의 기호도 함께 뺀다. 도돌이표·따옴표·대괄호·(아)·(2) 같은 기호는 입력한 자리 그대로(구간의 처음과 끝에 한 번씩) 끼워 넣는다.
     el.view.textContent = '';
-    chipEls = compiled.slots.map((slot) => {
+    const nodeOfSlot = [];               // 멜로디 slot 번호 → 글자 칩 (같은 글자가 되풀이돼도 연주마다 칩이 따로 있다)
+    const markNode = (it) => {           // 구간 기호·(숫자)·(아) 표시 칩. 효과가 없는 기호(짝 없는 기호)는 null
+      let node = null;
+      if (it.kind === 'mark') {
+        const mk = compiled.marks.get(it);         // 짝이 맞은 구간 기호만 표시
+        if (!mk) return null;
+        const loopMark = mk.role === 'loop', repeatMark = mk.role === 'repeat', trackMark = mk.role === 'track';
+        node = document.createElement('span');
+        node.className = 'mark ' + mk.role;
+        node.textContent = trackMark ? (mk.side === 'open' ? `[${it.track}` : ']')
+          : (loopMark || repeatMark) ? (mk.side === 'open' ? '‖:' : ':‖') : (mk.side === 'open' ? '⌈' : '⌋');
+        if (mk.side === 'close' && !trackMark) {
+          const s = document.createElement('small');
+          s.textContent = loopMark ? '∞' : repeatMark ? `×${mk.count}` : mk.beats != null ? `${+mk.beats.toFixed(3)}박` : '';   // 따옴표: 마지막으로 고정된 길이 (고정이 없으면 표시 없음)
+          if (s.textContent) node.appendChild(s);
+        }
+        node.title = trackMark ? (mk.side === 'open' ? `트랙 ${it.track}: 번호가 다른 트랙과 같은 박에서 동시에 연주` : '트랙 끝')
+          : loopMark ? '무한 반복: 정지할 때까지 이 구간을 되풀이'
+          : repeatMark ? `구간 반복: 이 구간을 ${mk.count}번 연주`
+          : '따옴표 구간: 안쪽의 (아) 같은 표시가 길이 고정·음정 변화를 정함 (표시 전이나 (으)는 글자 본래 길이)';
+      } else if (it.kind === 'cnt') {
+        // (2) 표시: 중괄호 안에서 횟수로 쓰인 것만 효과가 있다 (밖이거나 둘째 이후는 흐리게)
+        const mk = compiled.marks.get(it);
+        node = document.createElement('span');
+        node.className = 'mark cnt' + (mk ? '' : ' unused');
+        node.textContent = it.ch;
+        const s = document.createElement('small');
+        s.textContent = mk ? `×${mk.count}` : '';
+        if (s.textContent) node.appendChild(s);
+        node.title = mk ? `바깥 중괄호 구간을 ${mk.count}번 반복` : '효과가 없습니다 (중괄호 안의 첫 (숫자) 만 횟수로 쓰임)';
+      } else if (it.kind === 'len') {
+        // (아) 표시: 따옴표 안에서 쓰인 것만 효과가 있다 (밖에서는 흐리게)
+        const mk = compiled.marks.get(it);
+        node = document.createElement('span');
+        node.className = 'mark len' + (mk ? '' : ' unused');
+        node.textContent = it.ch;
+        const pc = pitchChangeLabel(it.octave, it.semitone);          // 받침이 ㄱ ㅋ ㄷ ㅌ ㅂ ㅍ ㅈ ㅊ 이면 음정 변화도 함께
+        const s = document.createElement('small');
+        const lenText = it.natural ? '원래 길이' : `${+it.beats.toFixed(3)}박`;
+        s.textContent = lenText + (pc ? ' ' + pc.replace('옥타브 ', '옥').replace('반음 ', '♯') : '');
+        node.appendChild(s);
+        node.title = mk ? `여기부터 다음 표시까지: ${it.natural ? '길이 고정 없음(글자 본래 길이)' : `길이 ${lenText}로 고정`}` + (pc ? ` · 모든 음 ${pc}` : '') : '따옴표 밖이라 효과가 없습니다';
+      }
+      return node;
+    };
+    // 기호를 slot 사이 어디에 끼울지: 입력한 글에서 그 기호보다 뒤에 있는 글자의 slot 중 가장 먼저 연주되는 것 앞.
+    // (닫는 기호는 되풀이된 마지막 바퀴 뒤에, 여는 기호는 첫 바퀴 앞에 놓인다.)
+    const idxOf = new Map(items.map((it, i) => [it, i]));
+    const parItems = new Set(compiled.parSlots.map((s) => s.item));
+    const hiddenRanges = [];             // 띠에서 빠지는 병렬 트랙 구간 (입력한 글의 위치 범위)
+    items.forEach((it, i) => {
+      const mk = it.kind === 'mark' && compiled.marks.get(it);
+      if (!mk || mk.role !== 'track' || mk.side !== 'open') return;
+      const j = idxOf.get(mk.close);
+      for (let k = i; k <= j; k++) if (parItems.has(items[k])) { hiddenRanges.push([i, j]); break; }
+    });
+    const loopEndIdx = compiled.loop ? idxOf.get(compiled.loop.endItem) : Infinity;   // 무한 반복 뒤의 글은 연주되지 않는다
+    const slotIdx = compiled.slots.map((s) => idxOf.get(s.item));
+    const before = compiled.slots.map(() => []);      // slot 번호 → 그 앞에 놓일 기호 칩들
+    const tail = [];
+    items.forEach((it, i) => {
+      if (it.kind !== 'mark' && it.kind !== 'cnt' && it.kind !== 'len') return;
+      if (i > loopEndIdx || hiddenRanges.some(([a, b]) => i >= a && i <= b)) return;
+      const node = markNode(it);
+      if (!node) return;
+      const si = slotIdx.findIndex((x) => x > i);
+      (si < 0 ? tail : before[si]).push(node);
+    });
+    compiled.slots.forEach((slot, si) => {
       const it = slot.item;
       let node = null;
-      if (it.kind === 'break') {
-        node = document.createElement('div'); node.className = 'break';
-      } else if (it.kind === 'rest' && it.ch === ' ') {
-        node = document.createElement('span'); node.className = 'gap';
-      } else if (it.ch !== '') {
-        node = document.createElement('span');
-        node.className = 'chip' + (it.kind === 'rest' ? ' rest' : '');
-        const b = document.createElement('b'); b.textContent = it.ch;
-        const s = document.createElement('small');
-        if (it.kind === 'syl') {
-          s.textContent = `${it.black != null ? '♯' : (it.deg % 7) + 1} · ${HM.noteName(slot.midi)} · ${HM.durationInfo(it.beats).abbr}`;
-          node.title = tooltip(slot);
-          if (it.black != null) node.classList.add('chroma');
-          if (slot.stretch) node.classList.add('stretched');
-        } else s.textContent = '·';
-        node.append(b, s);
-        if (it.kind === 'syl' && slot.chord) {
-          const c = document.createElement('small');
-          c.className = 'chord-name'; c.textContent = slot.chord.name;
-          node.appendChild(c); node.classList.add('has-chord');
+      before[si].forEach((n) => el.view.appendChild(n));
+        if (it.kind === 'break') {
+          node = document.createElement('div'); node.className = 'break';
+        } else if (it.kind === 'rest' && it.ch === ' ') {
+          node = document.createElement('span'); node.className = 'gap';
+        } else if (it.ch !== '') {
+          node = document.createElement('span');
+          node.className = 'chip' + (it.kind === 'rest' ? ' rest' : '');
+          const b = document.createElement('b');
+          b.textContent = it.ch;
+          const s = document.createElement('small');
+          if (it.kind === 'tie') {
+            // ㅇ 이음: 새 음 없이 앞 음을 이어 늘인다 (효과만 더하는 ㅡ 글자는 길이 0)
+            node.classList.add('tie');
+            const tb = slot && slot.fixedBeats != null ? slot.fixedBeats : it.beats;
+            s.textContent = it.effectOnly ? '효과만' : `‿ ${HM.durationInfo(tb).abbr}`;
+            const parts = [it.jamo];
+            if (it.effectOnly) parts.push('ㅡ 이음: 길이 변화 없이 받침 효과만 앞 음에 더함');
+            else {
+              parts.push(slot && slot.tieRest ? `이을 음이 없어 ${+tb.toFixed(3)}박 쉼` : `앞 음을 ${+tb.toFixed(3)}박 이어 늘임${slot && slot.fixedBeats != null ? ' (따옴표 안: 한 칸 분량)' : ''}`);
+              if (it.withEffect) parts.push('받침 효과를 앞 음에 더함');
+            }
+            node.title = parts.join(' · ');
+          } else if (it.kind === 'syl' && slot) {
+            s.textContent = `${pitchLabel(it)} · ${HM.noteName(slot.midi)} · ${HM.durationInfo((slot.fixedBeats != null ? slot.fixedBeats : it.beats) / (it.half ? 2 : 1)).abbr}`;
+            node.title = tooltip(slot);
+            if (it.black != null) node.classList.add('chroma');
+            if (slot.stretch) node.classList.add('stretched');
+          } else {
+            s.textContent = '·';
+            if (it.hRest) {
+              const rb = slot && slot.fixedBeats != null ? slot.fixedBeats : it.beats;
+              node.title = `${it.jamo} · ㅎ 초성: 소리 없이 쉼 · ${HM.durationInfo(rb).name} 길이 (${+rb.toFixed(3)}박${slot && slot.fixedBeats != null ? ', 따옴표 안이라 고정' : ''})`;
+            }
+          }
+          node.append(b, s);
+          if (it.kind === 'syl' && slot && slot.chord) {
+            const c = document.createElement('small');
+            c.className = 'chord-name'; c.textContent = slot.chord.name;
+            node.appendChild(c); node.classList.add('has-chord');
+          }
         }
-      }
-      if (node) el.view.appendChild(node);
+      if (node) { el.view.appendChild(node); nodeOfSlot[si] = node; }
+    });
+    tail.forEach((n) => el.view.appendChild(n));
+    chipEls = compiled.all.map((s, i) => {
+      const node = i < compiled.slots.length ? nodeOfSlot[i] : null;     // 병렬 트랙 slot 은 글자 띠에 칩이 없다
       return node && node.classList.contains('chip') ? node : null;
     });
     const hasChips = el.view.childElementCount > 0;
@@ -473,7 +733,7 @@
   const roll = {
     wrap: $('rollWrap'), scroll: $('rollScroll'), inner: $('rollInner'),
     base: $('rollBase'), fx: $('rollFx'), gutter: $('rollGutter'), head: $('playhead'),
-    legendRhythm: $('legendRhythm'), legendChord: $('legendChord'),
+    legendRhythm: $('legendRhythm'), legendChord: $('legendChord'), legendLoop: $('legendLoop'), legendPar: $('legendPar'),
   };
   const GUTTER_W = 46, TOP_PAD = 15, LANE_GAP = 8, LANE_H = 36, MAX_PPB = 64;
   // 롤의 색은 전부 CSS 변수에서 읽는다 → 라이트/다크 전환 시 다시 그리기만 하면 된다
@@ -482,7 +742,7 @@
     const cs = getComputedStyle(document.documentElement);
     const v = (name) => cs.getPropertyValue(name).trim();
     return {
-      melody: v('--accent-rgb'), chroma: v('--chroma-rgb'), bass: v('--bass-rgb'), chord: v('--chord-rgb'),
+      melody: v('--accent-rgb'), chroma: v('--chroma-rgb'), bass: v('--bass-rgb'), chord: v('--chord-rgb'), loop: v('--loop-rgb'), par: v('--par-rgb'),
       row: v('--roll-row'), tonic: v('--roll-tonic'), grid: v('--roll-grid'), barLine: v('--roll-bar'),
       label: v('--roll-label'), laneBg: v('--roll-lane-bg'), active: v('--roll-active'),
       drum: { hat: v('--hat'), snare: v('--snare'), kick: v('--kick'), click: v('--click') },
@@ -490,7 +750,7 @@
   }
   TH = readTheme();
   let rollModel = null;
-  const noteColor = (n) => (n.bass ? TH.bass : n.chord ? TH.chord : n.chroma ? TH.chroma : TH.melody);
+  const noteColor = (n) => (n.bass ? TH.bass : n.chord ? TH.chord : n.par ? TH.par : n.chroma ? TH.chroma : TH.melody);
 
   function sizeCanvas(c, w, h, dpr) {
     c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
@@ -509,10 +769,10 @@
     TH = readTheme();
     const opt = options();
     const notes = [];
-    compiled.slots.forEach((s) => s.notes.forEach((n) => notes.push({
+    compiled.all.forEach((s) => s.notes.forEach((n) => notes.push({
       start: s.startBeat + n.off,
       len: n.shape === 'staccato' ? n.dur * 0.5 : n.dur,    // 실제로 울리는 길이
-      midi: n.midi, vel: n.vel, bass: !!n.bass, chroma: !!n.chroma, chord: !!n.chord,
+      midi: n.midi, vel: n.vel, bass: !!n.bass, chroma: !!n.chroma, chord: !!n.chord, par: !!s.par,
     })));
     if (!notes.length) { roll.wrap.hidden = true; rollModel = null; return; }
     roll.wrap.hidden = false;
@@ -560,6 +820,20 @@
       bg.beginPath(); bg.moveTo(x, bar ? 0 : TOP_PAD); bg.lineTo(x, H); bg.stroke();
       if (bar) bg.fillText(String(b / 4 + 1), x + 4, 2);
     }
+    // 무한 반복 구간: 옅게 칠하고 양 끝에 선, 끝에는 ∞ (롤에는 반복 구간을 한 번만 그린다)
+    // 멜로디 쪽 반복과 트랙 안의 반복([2 {…}] 등)을 모두 같은 모양으로 표시한다
+    for (const lp of [compiled.loop, ...(compiled.parLoops || [])]) {
+      if (!lp) continue;
+      const x1 = Math.round(lp.startBeat * ppb), x2 = Math.round(lp.endBeat * ppb);
+      bg.fillStyle = `rgba(${TH.loop},0.1)`;
+      bg.fillRect(x1, TOP_PAD, x2 - x1, pitchH);
+      bg.fillStyle = `rgba(${TH.loop},0.9)`;
+      bg.fillRect(x1, TOP_PAD, 2, pitchH);
+      bg.fillRect(x2 - 2, TOP_PAD, 2, pitchH);
+      bg.font = '700 13px system-ui, sans-serif'; bg.textAlign = 'right';
+      bg.fillText('∞', x2 - 5, TOP_PAD + 1);
+      bg.textAlign = 'start';
+    }
     // 음 막대
     for (const n of notes) {
       const r = noteRect(m, n);
@@ -598,6 +872,8 @@
 
     roll.legendRhythm.hidden = !laneOn;
     roll.legendChord.hidden = !notes.some((n) => n.chord);
+    roll.legendLoop.hidden = !compiled.loop && !(compiled.parLoops && compiled.parLoops.length);
+    roll.legendPar.hidden = !notes.some((n) => n.par);
     if (!playing) rollStop();
   }
 
@@ -649,6 +925,7 @@
     roll.head.style.transform = `translateX(${x}px)`;
     const vw = roll.scroll.clientWidth;
     if (x > roll.scroll.scrollLeft + vw * 0.8) roll.scroll.scrollLeft = x - vw * 0.2;   // 재생 막대를 따라 스크롤
+    else if (x < roll.scroll.scrollLeft) roll.scroll.scrollLeft = Math.max(0, x - vw * 0.2);   // 무한 반복으로 되돌아갔을 때
 
     const next = new Set();
     for (let i = 0; i < m.notes.length; i++) {
@@ -677,10 +954,15 @@
     m.active = next;
   }
 
-  /* ───────────── 재생 ───────────── */
+  /* ───────────── 재생 ─────────────
+   * 끝이 있는 곡은 시작할 때 전부 예약한다. 무한 반복({ })이 있으면 앞부분만 먼저 예약하고,
+   * 반복 구간과 반주는 타이머(pump)가 재생 위치보다 LOOKAHEAD 초 앞까지만 조금씩 예약해 나간다. */
+  const LOOKAHEAD = 2.5, PUMP_MS = 250;   // 백그라운드 탭에서는 타이머가 1초에 한 번으로 느려지므로 넉넉하게 잡는다
   let ctx = null, comp = null, master = null;
-  let stoppers = [];
-  let playing = false, raf = 0, t0 = 0, totalSec = 0, current = -1, secSlots = [], playSpb = 0.5;
+  let scheduled = [];         // 예약한 소리: { until(소리가 끝나는 시각, 초), stop() }
+  let pumpTimer = 0;
+  let loopSec = null;         // 무한 반복 구간 { start, len } (초, 곡 시작 기준). 없으면 null
+  let playing = false, raf = 0, t0 = 0, totalSec = 0, current = [], secSlots = [], playSpb = 0.5, curLap = 0, flashOn = true, parInfinite = false, parWrap = null;   // parInfinite: 트랙 안의 무한 반복이 있어 곡이 끝나지 않음, parWrap: 그때 화면 위치가 되돌아갈 구간
 
   function ensureAudio() {
     if (!ctx) {
@@ -714,27 +996,80 @@
     master.connect(comp);
 
     t0 = ctx.currentTime + 0.12;
-    secSlots = compiled.slots.map((s) => ({ start: s.startBeat * spb, end: s.endBeat * spb }));
+    secSlots = compiled.all.map((s) => ({ start: s.startBeat * spb, end: s.endBeat * spb }));   // 앞쪽은 멜로디, 뒤쪽은 병렬 트랙
     buildStripAnchors();
     const rhy = HM.rhythm(el.rhythm.value, compiled.totalBeats);
     totalSec = Math.max(compiled.totalBeats, rhy.beats) * spb;
+    const lp = compiled.loop;
+    loopSec = lp ? { start: lp.startBeat * spb, len: (lp.endBeat - lp.startBeat) * spb } : null;
 
-    for (const ev of rhy.events) {
-      stoppers.push(drumKit[ev.type](ctx, master, t0 + ev.beat * spb, ev));
-    }
-    for (const slot of compiled.slots) {
+    // shift(박)만큼 뒤로 밀어서 예약한다 (무한 반복의 n번째 바퀴, 반주의 n번째 마디)
+    const dest = master;
+    const addDrums = (events, shift) => {
+      for (const ev of events) {
+        const t = t0 + (ev.beat + shift) * spb;
+        scheduled.push({ until: t + 0.5, stop: drumKit[ev.type](ctx, dest, t, ev) });
+      }
+    };
+    const addNotes = (slot, shift) => {
       for (const n of slot.notes) {
-        stoppers.push(instrument(ctx, master, {
+        const t = t0 + (slot.startBeat + n.off + shift) * spb, dur = n.dur * spb;
+        scheduled.push({ until: t + dur + 1, stop: instrument(ctx, dest, {
           freq: midiToHz(n.midi),
           glideFrom: n.slideFrom != null ? midiToHz(n.slideFrom) : null,
-          t: t0 + (slot.startBeat + n.off) * spb,
-          dur: n.dur * spb,
-          vel: n.vel,
-          shape: n.shape,
-        }));
+          t, dur, vel: n.vel, shape: n.shape,
+        }) });
       }
+    };
+    const addSlots = (from, to, shift) => { for (let i = from; i < to; i++) addNotes(compiled.slots[i], shift); };
+    const addPar = (pred, shift) => { for (const s of compiled.parSlots) if (pred(s)) addNotes(s, shift); };   // 병렬 트랙의 소리
+
+    /* 트랙 안의 무한 반복: 그 트랙의 반복 구간만 정지할 때까지 되풀이한다. 첫 바퀴는 아래에서 다른 소리와 함께 한 번 예약되고,
+     * 2번째 바퀴부터 pump 가 이어서 예약한다. 이런 반복이 있으면 곡은 끝나지 않으므로 반주도 마디 단위로 계속 이어 붙인다. */
+    const pls = (compiled.parLoops || []).filter((l) => !lp || l.startBeat < lp.startBeat - 1e-6).map((l) => ({ ...l, round: 1 }));
+    parInfinite = pls.length > 0;
+    // 멜로디 쪽 무한 반복이 없을 때: 글이 모두 끝난 뒤에는 화면 위치를 (첫) 반복 구간의 처음으로 되돌리며 따라간다.
+    // 글이 끝나기 전에는 다른 트랙·멜로디가 계속 진행 중이므로 그대로 흐른다.
+    parWrap = !lp && pls.length
+      ? { start: pls[0].startBeat * spb, len: (pls[0].endBeat - pls[0].startBeat) * spb,
+          at: Math.max(compiled.totalBeats, pls[0].endBeat) * spb }
+      : null;
+    if (!lp && !pls.length) {
+      addDrums(rhy.events, 0);
+      addSlots(0, compiled.slots.length, 0);
+      addPar(() => true, 0);
+    } else {
+      let round = 0, nextBar = 0;
+      const bar = HM.rhythm(el.rhythm.value, HM.BAR_BEATS).events;     // 반주 한 마디 (반복 길이와 상관없이 마디는 계속 이어진다)
+      let inLoop = null, loopBeats = 0;
+      if (lp) {
+        addSlots(0, lp.fromSlot, 0);                                   // 반복 구간 앞부분은 한 번만
+        addPar((s) => s.startBeat < lp.startBeat - 1e-6, 0);           // 병렬 트랙도 반복 구간 앞에서 시작한 소리는 한 번만
+        inLoop = (s) => s.startBeat >= lp.startBeat - 1e-6 && s.startBeat < lp.endBeat - 1e-6;   // 반복 구간 안에서 시작한 병렬 소리는 매 바퀴 되풀이
+        loopBeats = lp.endBeat - lp.startBeat;
+      } else {
+        addSlots(0, compiled.slots.length, 0);
+        addPar(() => true, 0);
+      }
+      const pump = () => {
+        const now = ctx.currentTime, horizon = now + LOOKAHEAD;
+        scheduled = scheduled.filter((s) => s.until > now);            // 이미 끝난 소리는 목록에서 뺀다
+        if (lp) {
+          for (; t0 + (lp.startBeat + round * loopBeats) * spb < horizon; round++) {
+            addSlots(lp.fromSlot, lp.toSlot, round * loopBeats);
+            addPar(inLoop, round * loopBeats);
+          }
+        }
+        for (const l of pls) {                                         // 트랙 안의 무한 반복: 그 트랙의 구간만 이어 붙인다
+          const len = l.endBeat - l.startBeat;
+          for (; t0 + (l.startBeat + l.round * len) * spb < horizon; l.round++) for (const s of l.slots) addNotes(s, l.round * len);
+        }
+        if (bar.length) for (; t0 + nextBar * HM.BAR_BEATS * spb < horizon; nextBar++) addDrums(bar, nextBar * HM.BAR_BEATS);
+      };
+      pump();
+      pumpTimer = setInterval(pump, PUMP_MS);
     }
-    playing = true; current = -1;
+    playing = true; current = []; curLap = 0;
     rollStart();
     el.playLabel.textContent = '다시 재생';
     raf = requestAnimationFrame(tick);
@@ -743,34 +1078,48 @@
   function tick() {
     if (!playing) return;
     const now = ctx.currentTime - t0;
-    rollUpdate(now / playSpb);
-    stripFollow(now);
-    let idx = -1;
+    // 무한 반복 중이면 화면 위의 위치(pos)는 반복 구간의 처음으로 되돌아간다
+    // 트랙 안의 무한 반복만 있을 때(parWrap)는 글이 모두 끝난 뒤부터 그 반복 구간 안에서 되돌아간다
+    const pos = loopSec && now >= loopSec.start + loopSec.len ? loopSec.start + (now - loopSec.start) % loopSec.len
+      : parWrap && now >= parWrap.at ? parWrap.start + (now - parWrap.start) % parWrap.len : now;
+    rollUpdate(pos / playSpb);
+    stripFollow(pos);
+    const idx = [];                                   // 지금 울리는 글자 전부 (멜로디 하나 + 겹쳐 울리는 병렬 트랙 글자들)
     for (let i = 0; i < secSlots.length; i++) {
-      if (now >= secSlots[i].start && now < secSlots[i].end) { idx = i; break; }
+      if (pos >= secSlots[i].start && pos < secSlots[i].end) idx.push(i);
     }
-    if (idx !== current) {
-      if (current >= 0 && chipEls[current]) chipEls[current].classList.remove('on');
-      if (idx >= 0 && chipEls[idx]) chipEls[idx].classList.add('on');
+    // 몇 번째 바퀴인지: 반복 구간이 짧아 같은 글자만 계속 이어져도 바퀴가 바뀌면 다시 깜빡이게 한다
+    const lap = loopSec && now >= loopSec.start + loopSec.len ? Math.floor((now - loopSec.start) / loopSec.len)
+      : parWrap && now >= parWrap.at ? Math.floor((now - parWrap.start) / parWrap.len) : 0;
+    const changed = idx.length !== current.length || idx.some((v, k) => v !== current[k]);
+    if (flashOn && (changed || lap !== curLap)) {
+      for (const i of idx) if (!changed || !current.includes(i)) { const sl = compiled.all[i]; if (sl) flashNote(sl.item); }
+    }
+    curLap = lap;
+    if (changed) {
+      for (const i of current) if (chipEls[i] && !idx.includes(i)) chipEls[i].classList.remove('on');
+      for (const i of idx) if (chipEls[i]) chipEls[i].classList.add('on');
       current = idx;
     }
-    if (now > totalSec + 0.3) { stopPlayback(); return; }
+    if (!loopSec && !parInfinite && now > totalSec + 0.3) { stopPlayback(); return; }
     raf = requestAnimationFrame(tick);
   }
 
   function stopPlayback() {
     playToken++;
     cancelAnimationFrame(raf);
+    clearInterval(pumpTimer); pumpTimer = 0;
     if (ctx && master) {
       const m = master;
       m.gain.cancelScheduledValues(ctx.currentTime);
       m.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
-      const list = stoppers;
-      setTimeout(() => { list.forEach((f) => f()); m.disconnect(); }, 80);
+      const list = scheduled;
+      setTimeout(() => { list.forEach((s) => s.stop()); m.disconnect(); }, 80);
     }
-    stoppers = []; master = null; playing = false;
-    if (current >= 0 && chipEls[current]) chipEls[current].classList.remove('on');
-    current = -1;
+    scheduled = []; master = null; playing = false; loopSec = null; parInfinite = false; parWrap = null;
+    for (const i of current) if (chipEls[i]) chipEls[i].classList.remove('on');
+    current = [];
+    el.mirror.querySelectorAll('.flash').forEach((n) => n.classList.remove('flash'));
     rollStop();
     el.playLabel.textContent = '재생';
   }
@@ -792,6 +1141,13 @@
   el.text.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); play(); } });
   [el.text, el.root, el.scale, el.grid, el.timbre, el.rhythm].forEach((c) =>
     c.addEventListener('input', () => { stopPlayback(); render(); }));
+  // 자유 모드: 켜면 접는 음 없이 7음을 그대로 연주. 규칙 패널의 초성 표도 모드에 맞게 바꿔 보인다
+  const applyFreeMode = () => {
+    $('freeRules').hidden = !el.free.checked; $('pentaRules').hidden = el.free.checked;
+    $('freeModeName').textContent = el.free.checked ? '자유 모드' : '간단 모드';     // 스위치 옆 이름: 끄면 간단 모드, 켜면 자유 모드
+  };
+  el.free.addEventListener('change', () => { applyFreeMode(); stopPlayback(); render(); });
+  applyFreeMode();
   // 슬라이더: 채워진 만큼 색을 칠하기 위해 --p(진행률)를 갱신
   const paintRange = (r) => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');
   el.bpm.addEventListener('input', () => { el.bpmOut.textContent = el.bpm.value; paintRange(el.bpm); if (playing) { stopPlayback(); } });
@@ -800,6 +1156,72 @@
     if (master) master.gain.value = Number(el.vol.value) / 100;
   });
   paintRange(el.bpm); paintRange(el.vol);
+
+  /* ───────────── 악보 저장 / 불러오기 ─────────────
+   * 악보 = 입력한 글 + 연주 설정(음색·키·스케일·리듬·~ 정렬·템포). 음 자체는 저장하지 않고 글에서 그때그때 만든다.
+   * 볼륨은 듣는 쪽 취향이라 저장하지 않는다. 파일은 UTF-8 JSON:
+   *   { "format": "geulgarak-score", "version": 1, "savedAt": "…", "text": "…",
+   *     "settings": { "timbre", "root", "scale", "rhythm", "grid", "bpm", "free" } } */
+  const SCORE_FORMAT = 'geulgarak-score', SCORE_VERSION = 1, MAX_SCORE_BYTES = 1000000;
+  const selectHas = (sel, v) => [...sel.options].some((o) => o.value === String(v));
+
+  function saveScore() {
+    const score = {
+      format: SCORE_FORMAT, version: SCORE_VERSION, savedAt: new Date().toISOString(),
+      text: el.text.value,
+      settings: {
+        timbre: el.timbre.value, root: Number(el.root.value), scale: el.scale.value,
+        rhythm: el.rhythm.value, grid: Number(el.grid.value), bpm: Number(el.bpm.value), free: el.free.checked,
+      },
+    };
+    const head = el.text.value.replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 12);      // 파일 이름: 글의 앞부분 (파일 이름에 못 쓰는 글자는 뺀다)
+    const url = URL.createObjectURL(new Blob([JSON.stringify(score, null, 2) + '\n'], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `글가락_${head || '악보'}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // 파일 내용을 검사한 뒤 적용한다. 설정 값이 없거나 이 앱에 없는 값이면 그 항목만 지금 값을 유지한다.
+  function applyScore(data) {
+    stopPlayback();
+    const s = data.settings && typeof data.settings === 'object' ? data.settings : {};
+    const setSel = (sel, v) => { if (v != null && selectHas(sel, v)) sel.value = String(v); };
+    setSel(el.timbre, s.timbre); setSel(el.root, s.root); setSel(el.scale, s.scale);
+    setSel(el.rhythm, s.rhythm); setSel(el.grid, s.grid);
+    if (typeof s.free === 'boolean') { el.free.checked = s.free; applyFreeMode(); }
+    if (s.bpm != null && Number.isFinite(Number(s.bpm))) {
+      el.bpm.value = Math.min(Number(el.bpm.max), Math.max(Number(el.bpm.min), Math.round(Number(s.bpm))));
+      el.bpmOut.textContent = el.bpm.value; paintRange(el.bpm);
+    }
+    el.text.value = data.text;
+    el.text.scrollTop = 0;
+    saveHeader();                    // 불러온 설정도 새로 고친 뒤까지 유지
+    render();
+  }
+
+  async function loadScoreFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > MAX_SCORE_BYTES) throw new Error('파일이 너무 큽니다 (1MB 이하만 불러올 수 있어요).');
+      let data;
+      try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('JSON 형식이 올바르지 않습니다.'); }
+      if (!data || typeof data !== 'object' || data.format !== SCORE_FORMAT) throw new Error('글가락 악보 파일이 아닙니다.');
+      if (typeof data.version !== 'number' || data.version > SCORE_VERSION) throw new Error('이 앱보다 새로운 버전의 악보 파일이라 불러올 수 없습니다.');
+      if (typeof data.text !== 'string') throw new Error('악보의 글(text)이 없습니다.');
+      applyScore(data);
+    } catch (e) {
+      alert('악보를 불러오지 못했어요.\n' + e.message);
+    }
+  }
+
+  el.save.addEventListener('click', saveScore);
+  el.load.addEventListener('click', () => el.loadFile.click());
+  el.loadFile.addEventListener('change', () => {
+    const file = el.loadFile.files[0];
+    el.loadFile.value = '';                // 같은 파일을 다시 골라도 change 가 일어나도록 비워 둔다
+    loadScoreFile(file);
+  });
 
   // 라이트 / 다크 전환 (저장된 선택이 없으면 OS 설정을 따라간다)
   const htmlEl = document.documentElement;
@@ -854,6 +1276,52 @@
     });
   })();
 
+  // 글자 색 강조 켜기/끄기: 끄면 ㅎ 초성(흐림)·구간 기호(노랑)가 모두 기본 글자색으로 보인다. 선택은 기억해 둔다.
+  const COLOR_KEY = 'textColors';
+  const applyColorToggle = () => el.mirror.parentElement.classList.toggle('plain', !el.colorToggle.checked);
+  try { if (localStorage.getItem(COLOR_KEY) === 'off') el.colorToggle.checked = false; } catch (e) {}
+  applyColorToggle();
+  el.colorToggle.addEventListener('change', () => {
+    applyColorToggle();
+    try { localStorage.setItem(COLOR_KEY, el.colorToggle.checked ? 'on' : 'off'); } catch (e) {}
+  });
+  // 연주 깜빡임 켜기/끄기 (선택은 기억해 둔다)
+  const FLASH_KEY = 'playFlash';
+  try { if (localStorage.getItem(FLASH_KEY) === 'off') el.flashToggle.checked = false; } catch (e) {}
+  flashOn = el.flashToggle.checked;
+  el.flashToggle.addEventListener('change', () => {
+    flashOn = el.flashToggle.checked;
+    if (!flashOn) el.mirror.querySelectorAll('.flash').forEach((n) => n.classList.remove('flash'));
+    try { localStorage.setItem(FLASH_KEY, flashOn ? 'on' : 'off'); } catch (e) {}
+  });
+  el.text.addEventListener('scroll', () => { el.mirror.scrollTop = el.text.scrollTop; });   // 강조 밑줄이 글자와 함께 스크롤
+  /* 헤더 설정(음색·키·스케일·리듬·~ 정렬·자유 모드·템포·볼륨)은 새로 고쳐도 유지한다: 바꿀 때마다 localStorage 에 저장하고,
+   * 시작할 때 읽어 온다. 저장된 값이 이 앱에 없는 값이면 그 항목만 기본값으로 둔다. (악보 파일의 settings 와는 별개) */
+  const HEADER_KEY = 'headerSettings';
+  const saveHeader = () => {
+    const v = {
+      timbre: el.timbre.value, root: el.root.value, scale: el.scale.value, rhythm: el.rhythm.value, grid: el.grid.value,
+      free: el.free.checked, bpm: el.bpm.value, vol: el.vol.value,
+    };
+    try { localStorage.setItem(HEADER_KEY, JSON.stringify(v)); } catch (e) {}
+  };
+  (() => {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(HEADER_KEY) || 'null'); } catch (e) {}
+    if (!v || typeof v !== 'object') return;
+    for (const k of ['timbre', 'root', 'scale', 'rhythm', 'grid']) if (v[k] != null && selectHas(el[k], v[k])) el[k].value = String(v[k]);
+    if (typeof v.free === 'boolean') el.free.checked = v.free;
+    const num = (x, sl) => (Number.isFinite(Number(x)) ? Math.min(Number(sl.max), Math.max(Number(sl.min), Math.round(Number(x)))) : null);
+    const b = num(v.bpm, el.bpm), vo = num(v.vol, el.vol);
+    if (b != null) el.bpm.value = b;
+    if (vo != null) el.vol.value = vo;
+    el.bpmOut.textContent = el.bpm.value; el.volOut.textContent = el.vol.value + '%';
+    paintRange(el.bpm); paintRange(el.vol);
+    applyFreeMode();
+  })();
+  [el.timbre, el.root, el.scale, el.rhythm, el.grid, el.bpm, el.vol].forEach((c) => c.addEventListener('input', saveHeader));
+  el.free.addEventListener('change', saveHeader);
+  window.addEventListener('resize', syncMirror);
   let resizeRaf = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeRaf);
