@@ -139,6 +139,8 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .btn.ghost { color: var(--text); background: var(--surface); border-color: var(--line-strong); }
 .btn.ghost:hover { background: var(--surface-2); }
 .btn.small { padding: 8px 12px; font-size: 13px; gap: 6px; }   /* 저장 · 불러오기 */
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn.ghost[aria-pressed="true"] { color: var(--accent); border-color: rgba(var(--accent-rgb), .6); background: rgba(var(--accent-rgb), .12); }   /* 켜진 토글 버튼 (퍼포먼스 모드) */
 
 /* 테마 토글 (헤더 오른쪽 끝) */
 .theme-toggle {
@@ -308,7 +310,43 @@ kbd { padding: 1px 6px; font: inherit; font-size: 12px; background: var(--surfac
 #vowelTable tbody td:nth-child(2) { color: var(--text); font-size: 16px; letter-spacing: .12em; }
 #vowelTable tbody td:nth-child(3) { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 
+/* ───────────── 퍼포먼스 모드: 규칙·입력창 대신 현재 글자를 크게 ───────────── */
+.perf-stage { display: none; }
+body.perf .rules, body.perf .editor { display: none; }
+body.perf .workspace { grid-template-columns: minmax(0, 1fr); }
+body.perf { background: var(--bg); }                  /* 배경 그라데이션 없음 */
+body.perf #rollWrap { display: none !important; }   /* 피아노 롤은 숨기고 맨 아래 글자 띠만 남긴다 */
+body.perf .perf-stage {
+  position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2vw; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: none;   /* 그림자 없음 */
+}
+.perf-center { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 1.4em; }
+/* ㅎ 초성 쉼: 현재 글자 위에서 작게 떠올랐다 사라진다 */
+.perf-float {
+  position: absolute; left: 50%; bottom: 100%; pointer-events: none; user-select: none;
+  font-size: clamp(26px, 6vh, 56px); font-weight: 600; color: var(--dim);
+  animation: perfFloat 1.2s linear forwards;      /* 길이는 쉼 길이에 맞춰 JS 가 정한다 */
+}
+@keyframes perfFloat {
+  from { opacity: 0; transform: translate(-50%, .2em); }
+  15%  { opacity: .85; }
+  to   { opacity: 0; transform: translate(-50%, -.4em); }     /* 짧은 거리를 쉼 내내 천천히 오른다 */
+}
+/* 반짝임은 글자 크기만 살짝 커졌다 돌아온다: 글자색·빛번짐(그림자)은 바꾸지 않는다 */
+.perf-now { font-size: min(38vh, 24vw); line-height: 1.05; font-weight: 700; color: var(--text); user-select: none; }
+.perf-now.idle { opacity: .3; }
+.perf-now.rest { opacity: .45; }
+.perf-now.hit { animation: perfHit .5s cubic-bezier(.2, .8, .3, 1); }
+@keyframes perfHit { from { transform: scale(1.1); } to { transform: scale(1); } }
+.perf-sub { min-height: 1.4em; margin-top: 4px; font-size: clamp(16px, 3vh, 28px); font-weight: 600; letter-spacing: .04em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.perf-side { display: flex; align-items: center; gap: .7em; overflow: hidden; font-size: clamp(24px, 6vh, 56px); color: var(--text-2); user-select: none; padding: 0 1vw; }
+.perf-side.prev { flex-direction: row-reverse; }              /* 가까운 글자가 가운데 쪽에 오도록 오른쪽 끝부터 쌓는다 */
+.p-letter { flex: none; opacity: calc(.75 - var(--d) * .11); transform: scale(calc(1 - var(--d) * .07)); }
+.p-letter.rest { opacity: calc(.45 - var(--d) * .06); }
+.perf-hint { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-size: 12.5px; color: var(--dim); }
+
 @media (max-width: 960px) {
+  .perf-stage { order: 1; height: 46vh; min-height: 260px; margin: 12px 12px 0; }
   html, body { height: auto; }
   body { overflow: auto; }
   .app { height: auto; display: flex; flex-direction: column; }

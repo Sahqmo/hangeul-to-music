@@ -90,6 +90,10 @@
       </button>
       <input id="loadFile" type="file" accept=".json,application/json" hidden>
     </div>
+    <button id="perfToggle" class="btn ghost small" type="button" aria-pressed="false" title="퍼포먼스 모드: 입력창을 잠그고, 지금 연주하는 글자를 크게 보여 줍니다 (Esc 로 나가기)">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      퍼포먼스 모드
+    </button>
     <div class="actions">
       <button id="play" class="btn primary" type="button">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
@@ -246,6 +250,16 @@
     <span>피아노 음원: Salamander Grand Piano (Alexander Holm), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
   </div>
 </main>
+
+<section id="perfStage" class="perf-stage" aria-label="퍼포먼스 모드" aria-live="off">
+  <div id="perfPrev" class="perf-side prev" aria-hidden="true"></div>
+  <div class="perf-center">
+    <div id="perfNow" class="perf-now"></div>
+    <div id="perfSub" class="perf-sub"></div>
+  </div>
+  <div id="perfNext" class="perf-side next" aria-hidden="true"></div>
+  <p class="perf-hint">재생 <kbd>Space</kbd> · 나가기 <kbd>Esc</kbd></p>
+</section>
 </div>
 
 <footer id="dock" class="dock" hidden>
@@ -287,7 +301,7 @@
   const el = { text: $('text'), root: $('root'), scale: $('scale'), grid: $('grid'), timbre: $('timbre'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
                vol: $('vol'), volOut: $('volOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
                view: $('view'), viewCard: $('viewCard'), dock: $('dock'), theme: $('themeToggle'), mirror: $('textMirror'),
-               save: $('save'), load: $('load'), loadFile: $('loadFile'), colorToggle: $('colorToggle'), free: $('freeMode'), flashToggle: $('flashToggle') };
+               save: $('save'), load: $('load'), loadFile: $('loadFile'), colorToggle: $('colorToggle'), free: $('freeMode'), flashToggle: $('flashToggle'), perfToggle: $('perfToggle') };
 
   /* ───────────── 악기 ─────────────
    * 악기 = playNote(ctx, dest, note) 함수. 반환값은 정지할 때 호출할 stop() 함수.
@@ -727,6 +741,7 @@
     el.dock.hidden = !hasChips;          // 롤 너비는 독이 보일 때만 잴 수 있다
     el.viewCard.hidden = !hasChips;
     buildRoll();
+    perfBuild();
   }
 
   /* ───────────── 피아노 롤 ───────────── */
@@ -1069,7 +1084,7 @@
       pump();
       pumpTimer = setInterval(pump, PUMP_MS);
     }
-    playing = true; current = []; curLap = 0;
+    playing = true; current = []; curLap = 0; perf.at = -2; perf.restAt = -2;
     rollStart();
     el.playLabel.textContent = '다시 재생';
     raf = requestAnimationFrame(tick);
@@ -1095,6 +1110,7 @@
     if (flashOn && (changed || lap !== curLap)) {
       for (const i of idx) if (!changed || !current.includes(i)) { const sl = compiled.all[i]; if (sl) flashNote(sl.item); }
     }
+    if (perf.on) perfUpdate(pos / playSpb, lap !== curLap);
     curLap = lap;
     if (changed) {
       for (const i of current) if (chipEls[i] && !idx.includes(i)) chipEls[i].classList.remove('on');
@@ -1120,6 +1136,8 @@
     for (const i of current) if (chipEls[i]) chipEls[i].classList.remove('on');
     current = [];
     el.mirror.querySelectorAll('.flash').forEach((n) => n.classList.remove('flash'));
+    perfShow(-1, true); perf.restAt = -2;
+    document.querySelectorAll('.perf-float').forEach((f) => f.remove());
     rollStop();
     el.playLabel.textContent = '재생';
   }
@@ -1295,6 +1313,94 @@
     try { localStorage.setItem(FLASH_KEY, flashOn ? 'on' : 'off'); } catch (e) {}
   });
   el.text.addEventListener('scroll', () => { el.mirror.scrollTop = el.text.scrollTop; });   // 강조 밑줄이 글자와 함께 스크롤
+  /* ───────────── 퍼포먼스 모드 ─────────────
+   * 켜면 입력창을 잠그고(읽기 전용, 불러오기도 막음) 규칙 패널·입력창 대신 지금 연주하는 글자를 크게 보여 준다.
+   * 가운데에 현재 글자, 왼쪽에 지나간 글자, 오른쪽에 다음에 연주할 글자를 작게(멀수록 흐리게) 놓는다.
+   * 글자 목록은 글자 띠와 같은 멜로디 줄(단독 트랙 또는 번호가 가장 작은 트랙)이고, 피아노 롤은 숨기고 글자 띠만 남긴다. */
+  const perf = { on: false, list: [], beats: [], rests: [], restAt: -2, at: -2, now: $('perfNow'), sub: $('perfSub'), prev: $('perfPrev'), next: $('perfNext') };
+  const PERF_SIDE = 6;                        // 양옆에 보여 줄 글자 수
+  function perfBuild() {                      // 곡이 다시 컴파일될 때마다 글자 목록을 새로 만든다
+    perf.list = []; perf.beats = []; perf.rests = []; perf.restAt = -2;
+    compiled.slots.forEach((s, i) => {
+      if (!chipEls[i]) return;
+      if (s.item.hRest) perf.rests.push({ beat: s.startBeat, len: s.endBeat - s.startBeat, ch: s.item.ch });   // ㅎ 초성 쉼: 글자 목록에는 넣지 않고, 지나갈 때 위로 떠오르는 연출만
+      else { perf.list.push(i); perf.beats.push(s.startBeat); }
+    });
+    perfShow(-1, true);
+  }
+  // k: 목록에서 지금 글자의 번호 (-1 = 재생 전: 첫 글자를 흐리게). force 가 아니면 같은 글자일 때 다시 그리지 않는다
+  function perfShow(k, force) {
+    if (!force && k === perf.at) return;
+    perf.at = k;
+    const L = perf.list, n = L.length;
+    perf.prev.textContent = ''; perf.next.textContent = '';
+    if (!n) { perf.now.textContent = ''; perf.sub.textContent = ''; return; }
+    const c = Math.max(0, k);
+    const letter = (j, d) => {
+      const it = compiled.slots[L[j]].item, s = document.createElement('span');
+      s.textContent = it.ch; s.className = 'p-letter' + (it.kind === 'rest' ? ' rest' : '');
+      s.style.setProperty('--d', d);
+      return s;
+    };
+    for (let d = 1; d <= PERF_SIDE; d++) {
+      if (k >= 0 && c - d >= 0) perf.prev.appendChild(letter(c - d, d));      // 가까운 글자부터 (왼쪽은 오른쪽 끝에서부터 쌓인다)
+      if (c + d < n) perf.next.appendChild(letter(c + d, d));
+    }
+    const slot = compiled.slots[L[c]], it = slot.item;
+    perf.now.textContent = it.ch;
+    perf.now.classList.toggle('idle', k < 0);
+    perf.now.classList.toggle('rest', it.kind === 'rest');
+    perf.sub.textContent = k < 0 ? '' : it.kind === 'syl' && slot.midi != null ? HM.noteName(slot.midi) : it.kind === 'tie' ? '이음' : it.kind === 'rest' ? '쉼' : '';
+    perf.now.parentElement.querySelectorAll('.perf-float').forEach((f) => f.remove());   // 다음 글자로 넘어가면 떠 있던 쉼 글자는 바로 없앤다
+    if (k >= 0) {                              // 새 글자가 울릴 때마다 반짝 (애니메이션을 처음부터 다시 시작)
+      perf.now.classList.remove('hit'); void perf.now.offsetWidth; perf.now.classList.add('hit');
+    }
+  }
+  // beat: 재생 위치(박). 이미 시작한 글자 중 가장 마지막 것이 지금 글자. lapChanged: 짧은 반복이 한 바퀴 돌았으면 같은 글자여도 다시 반짝인다
+  function perfUpdate(beat, lapChanged) {
+    const B = perf.beats;
+    if (B.length) {
+      let lo = 0, hi = B.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (B[mid] <= beat + 1e-6) lo = mid; else hi = mid - 1; }
+      perfShow(lo, lapChanged);
+    }
+    // ㅎ 쉼이 막 시작했으면 그 글자가 현재 글자 위로 작게 떠올랐다 사라진다 (현재 글자는 그대로)
+    const R = perf.rests;
+    if (R.length) {
+      let r = -1;
+      for (let i = 0; i < R.length; i++) { if (R[i].beat <= beat + 1e-6) r = i; else break; }
+      if (r >= 0 && beat - R[r].beat < 0.5 && (r !== perf.restAt || lapChanged)) perfFloat(R[r].ch, R[r].len * playSpb);
+      perf.restAt = r;
+    }
+  }
+  // secs: 쉼이 이어지는 시간. 다음 글자가 오기 전에 사라지도록 그보다 조금 짧게 (최대 3초)
+  function perfFloat(ch, secs) {
+    const f = document.createElement('span');
+    f.className = 'perf-float'; f.textContent = ch;
+    f.style.left = (25 + Math.random() * 50) + '%';          // 가운데 큰 글자 폭의 가운데 50% 안에서 가로 위치를 무작위로
+    f.style.animationDuration = Math.min(3, Math.max(0.12, secs * 0.95)) + 's';
+    f.addEventListener('animationend', () => f.remove());
+    perf.now.parentElement.appendChild(f);
+  }
+  function setPerf(on) {
+    perf.on = on;
+    document.body.classList.toggle('perf', on);
+    el.perfToggle.setAttribute('aria-pressed', String(on));
+    el.text.readOnly = on;                    // 글 수정 막기 (입력창은 숨겨지지만 단축키·포커스로도 못 바꾸게)
+    el.load.disabled = on;                    // 악보 불러오기도 글을 바꾸므로 막는다
+    if (on) { el.text.blur(); perfShow(playing ? perf.at : -1, true); }
+    else if (compiled) buildRoll();           // 숨겨져 있던 피아노 롤을 다시 맞춘다
+  }
+  el.perfToggle.addEventListener('click', () => { setPerf(!perf.on); el.perfToggle.blur(); });   // 포커스를 버튼에 남기지 않아야 스페이스가 재생으로 쓰인다
+  document.addEventListener('keydown', (e) => {
+    if (!perf.on) return;
+    if (e.key === 'Escape') { e.preventDefault(); setPerf(false); }
+    else if (e.key === ' ' && e.target === document.body) {   // 스페이스: 재생 / 정지
+      e.preventDefault();
+      if (playing) stopPlayback(); else play();
+    }
+  });
+
   /* 헤더 설정(음색·키·스케일·리듬·~ 정렬·자유 모드·템포·볼륨)은 새로 고쳐도 유지한다: 바꿀 때마다 localStorage 에 저장하고,
    * 시작할 때 읽어 온다. 저장된 값이 이 앱에 없는 값이면 그 항목만 기본값으로 둔다. (악보 파일의 settings 와는 별개) */
   const HEADER_KEY = 'headerSettings';
