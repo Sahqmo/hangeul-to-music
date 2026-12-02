@@ -113,9 +113,20 @@
 
 <div class="workspace">
 <aside class="rules" aria-label="변환 규칙">
+  <div class="rule-head">
   <h2>변환 규칙</h2>
   <p class="rule-lead">한 글자(음절) = 음 하나. 초성이 높이, 중성이 길이를 정하고, 종성이 옥타브를 옮기거나 코드를 붙입니다.</p>
-
+  <div class="rule-tabs" role="tablist" aria-label="규칙 구역">
+    <button type="button" role="tab" class="rule-tab" id="ruleTab-cho" data-tab="cho" aria-controls="rulePanel-cho" aria-selected="false" tabindex="-1">초성</button>
+    <button type="button" role="tab" class="rule-tab" id="ruleTab-ssang" data-tab="ssang" aria-controls="rulePanel-ssang" aria-selected="false" tabindex="-1">쌍자음</button>
+    <button type="button" role="tab" class="rule-tab" id="ruleTab-jung" data-tab="jung" aria-controls="rulePanel-jung" aria-selected="false" tabindex="-1">중성</button>
+    <button type="button" role="tab" class="rule-tab" id="ruleTab-jong" data-tab="jong" aria-controls="rulePanel-jong" aria-selected="false" tabindex="-1">종성</button>
+    <button type="button" role="tab" class="rule-tab" id="ruleTab-sym" data-tab="sym" aria-controls="rulePanel-sym" aria-selected="false" tabindex="-1">기호·기타</button>
+    <button type="button" role="tab" class="rule-tab" id="ruleTab-rhythm" data-tab="rhythm" aria-controls="rulePanel-rhythm" aria-selected="false" tabindex="-1">리듬</button>
+  </div>
+  </div>
+  <div class="rule-body">
+  <section class="rule-panel" id="rulePanel-cho" role="tabpanel" aria-labelledby="ruleTab-cho" hidden>
   <h3>초성 → 음 높이 <small>(C Major 기준 도수)</small></h3>
   <div id="freeRules" hidden>
     <p style="margin-top:0"><b>자유 모드</b>: 접는 음 없이 <b>7음 전부</b>를 그대로 연주합니다. 4도(파)·7도(시)도 그 음이 그대로 울립니다.</p>
@@ -154,14 +165,16 @@
   </table>
   <p>접힌 음이 그 글자의 음입니다. 글자 칩에는 <b>7→1</b>처럼 접히는 방향이 표시됩니다.</p>
   </div>
-  <p><b>ㅇ</b>은 새 음 없이 <b>앞의 음을 자기 모음 길이만큼 이어 늘입니다</b>(이음). 예) <b>가아</b> = 가의 2박 + 아의 2박 = 4박 동안 한 음이 울림. 따옴표 안에서는 한 칸 분량만큼 늘어납니다. 앞이 스타카토 음이면 쉼만 길어지고, ㅎ 쉼이면 쉼이 길어집니다. 글 맨 앞이나 줄바꿈 바로 뒤처럼 이을 음이 없으면 그만큼 쉽니다. ㅇ 글자 자신의 받침은 길이에 영향이 없고, 아래 종성 항목의 <b>붙여 쓰기</b>로만 앞 음에 효과를 더합니다.</p>
+  <p><b>ㅇ</b>은 새 음 없이 <b>앞의 음을 자기 모음 길이만큼 이어 늘입니다</b>(이음). 예) <b>가아</b> = 가의 2박 + 아의 2박 = 4박 동안 한 음이 울림. 따옴표 안에서는 한 칸 분량만큼 늘어납니다. 앞이 스타카토 음이면 쉼만 길어지고, ㅎ 쉼이면 쉼이 길어집니다. 글 맨 앞이나 줄바꿈 바로 뒤처럼 이을 음이 없으면 그만큼 쉽니다. ㅇ 글자 자신의 받침은 길이에 영향이 없고, <b>종성</b> 탭의 <b>붙여 쓰기</b>로만 앞 음에 효과를 더합니다.</p>
   <p><b>ㅎ</b>은 소리를 내지 않고 <b>모음 길이만큼 쉽니다</b>. 받침이 있어도 옥타브·코드 효과는 없습니다.</p>
-
+  </section>
+  <section class="rule-panel" id="rulePanel-ssang" role="tabpanel" aria-labelledby="ruleTab-ssang" hidden>
   <h3>쌍자음 → 검은 건반 <small id="tenseKey"></small></h3>
   <p style="margin-top:0">쌍자음 5개는 <b>스케일에 속하지 않는 음 5개</b>를 낮은 음부터 순서대로 맡습니다. C Major에서는 정확히 검은 건반 5개입니다. 길이는 일반 글자와 같고, 더 세게(악센트) 연주합니다.</p>
   <table id="tenseTable"><tbody></tbody></table>
   <p>쌍자음 음에서 ㅇ은 그 음을 반복하고, ?는 반음 올립니다. 키와 스케일을 바꾸면 이 표도 바뀝니다.</p>
-
+  </section>
+  <section class="rule-panel" id="rulePanel-jung" role="tabpanel" aria-labelledby="ruleTab-jung" hidden>
   <h3>중성 → 음표 길이</h3>
   <p style="margin-top:0">모음을 <b>핵모음 + 변형</b>으로 나눠 길이를 정합니다. 입이 크게 벌어질수록 길고, 소리가 더 움직일수록 변형이 붙습니다.</p>
   <table>
@@ -179,7 +192,8 @@
     <tbody></tbody>
   </table>
   <p>표기: <b>8.</b> = 점8분음표 · <b>4³</b> = 4분 셋잇단음표. 글자 칩에도 같은 약어가 표시됩니다.</p>
-
+  </section>
+  <section class="rule-panel" id="rulePanel-jong" role="tabpanel" aria-labelledby="ruleTab-jong" hidden>
   <h3>종성(받침) → 옥타브 · 반음 · 코드 · 연주 방식</h3>
   <table>
     <tbody>
@@ -201,7 +215,8 @@
   <p>받침 글자 그대로 봅니다(ㄳ ㄺ 같은 다른 받침은 영향 없음). 격음 초성의 +1 옥타브와는 더해지고, 반음 이동은 옥타브 이동과 따로 더해집니다(예: 갑 = 도♯). ㅇ 초성 글자는 자기 받침으로는 효과를 내지 못하고, 아래 붙여 쓰기로만 앞 음에 효과를 더합니다.</p>
   <p><b>붙여 쓰기</b>: 받침 하나에는 효과를 하나만 걸 수 있으니, <b>ㅇ 초성 글자를 뒤에 붙여</b> 효과를 더합니다. 소리 나는 글자 바로 뒤에 띄어 쓰지 않고 붙인 ㅇ 글자에 효과가 있는 받침이 있으면, 그 받침의 효과를 앞 글자의 음에 더하고 <b>그 글자의 모음 길이만큼 음도 이어 늘입니다</b>. 예) <b>갘앗</b> = ㅋ(+2옥타브)과 ㅅ(스타카토)을 한 음에 더하고 ㅏ 길이(2박)만큼 이어짐, <b>갘옷</b> = 같은 효과에 ㅗ 길이만큼 이어짐. 모음이 <b>ㅡ</b>이면(<b>갘읏</b>) 길이는 그대로 두고 효과만 더합니다. 옥타브·반음은 합산되고, 더 붙여 써도(갘읏앋) 같은 앞 글자에 계속 더해집니다. 공백·기호가 끼거나, 받침이 없거나 효과가 없는 받침(ㄴ ㅁ 등)이면 효과 없이 이어 늘이기만 합니다. 글자 칩에는 이음 글자가 따로 표시되고, 입력창에서는 효과를 더한 묶음에 노란 밑줄이 그어집니다.</p>
   <p><b>ㅎ 코드</b>: 스케일 안의 음이면 스케일에서 한 칸씩 건너뛰어 쌓은 다이어토닉 3화음입니다. C Major에서 <b>갛</b> = C 멜로디 + Cmaj(C·E·G), <b>닿</b> = E 멜로디 + Emin(E·G·B). 스케일 밖의 음(쌍자음)은 장3화음을 쌓습니다. 접히는 글자(ㄹ ㅅ ㅈ ㅊ)는 접힌 음이 근음입니다.</p>
-
+  </section>
+  <section class="rule-panel" id="rulePanel-sym" role="tabpanel" aria-labelledby="ruleTab-sym" hidden>
   <h3>문장 부호 · 기타</h3>
   <table>
     <tbody>
@@ -222,6 +237,9 @@
     </tbody>
   </table>
 
+  <p>짝이 맞지 않는 따옴표·중괄호·대괄호는 무시합니다. 맨 아래 글자 띠는 입력한 글 그대로가 아니라 <b>실제로 연주되는 순서의 노트</b>를 한 줄로 보여 줍니다: 구간 반복 <b>{…(N)}</b>은 되풀이된 만큼 펼쳐지고, 무한 반복은 한 바퀴만 나오며 구간의 처음과 끝에 <b>‖: :‖</b>가 표시됩니다. 따옴표 <b>⌈ ⌋</b>·<b>[1 ]</b>·소괄호 표시는 입력한 자리 그대로 구간의 처음과 끝에 한 번씩 나옵니다. 단독 트랙이거나 번호가 가장 작은 트랙만 띠에 나오고, 나머지 트랙(과 그 안의 기호)은 나오지 않습니다.</p>
+  </section>
+  <section class="rule-panel" id="rulePanel-rhythm" role="tabpanel" aria-labelledby="ruleTab-rhythm" hidden>
   <h3>리듬 (4/4박자)</h3>
   <table>
     <tbody>
@@ -229,8 +247,9 @@
       <tr><th>8비트 드럼</th><td>하이햇 8분음표 · 킥 1박·3박·3박 뒤 · 스네어 2박·4박</td></tr>
     </tbody>
   </table>
-  <p>짝이 맞지 않는 따옴표·중괄호·대괄호는 무시합니다. 맨 아래 글자 띠는 입력한 글 그대로가 아니라 <b>실제로 연주되는 순서의 노트</b>를 한 줄로 보여 줍니다: 구간 반복 <b>{…(N)}</b>은 되풀이된 만큼 펼쳐지고, 무한 반복은 한 바퀴만 나오며 구간의 처음과 끝에 <b>‖: :‖</b>가 표시됩니다. 따옴표 <b>⌈ ⌋</b>·<b>[1 ]</b>·소괄호 표시는 입력한 자리 그대로 구간의 처음과 끝에 한 번씩 나옵니다. 단독 트랙이거나 번호가 가장 작은 트랙만 띠에 나오고, 나머지 트랙(과 그 안의 기호)은 나오지 않습니다.</p>
   <p>멜로디는 첫 박에서 시작하고, 반주는 마지막 마디가 끝날 때까지 이어집니다. 무한 반복 중에는 반주도 멈추지 않고 계속됩니다.</p>
+  </section>
+  </div>
 </aside>
 
 <main class="editor">
@@ -246,7 +265,7 @@
     <label class="color-toggle" title="재생할 때 지금 울리는 글자를 입력창에서 약하게 깜빡입니다">
       <input id="flashToggle" type="checkbox" checked> 연주 깜빡임
     </label>
-    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <mark class="legend-merge">노란 밑줄</mark>은 ㅇ 글자를 붙여 받침 효과를 더한 한 음(예: 갘앗), 흐린 글자는 ㅎ 초성(쉼), <span class="legend-sym">노란 글자</span>는 구간 기호(따옴표·중괄호·대괄호)와 (아) 같은 길이 표시입니다. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
+    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <mark class="legend-merge">노란 밑줄</mark>은 ㅇ 글자를 붙여 받침 효과를 더한 한 음(예: 갘앗), 흐린 글자는 ㅎ 초성(쉼), 색 글자는 구간 기호입니다: <span class="legend-sym c-quote">따옴표</span> · <span class="legend-sym c-brace">중괄호</span> · <span class="legend-sym c-bracket">대괄호</span> · <span class="legend-sym c-cnt">(숫자)</span> · <span class="legend-sym c-len">(아)</span>. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
     <span>피아노 음원: Salamander Grand Piano (Alexander Holm), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
   </div>
 </main>
@@ -549,7 +568,7 @@
    * 그 뒤에 같은 글자를 깐 층(미러)이 실제로 보이는 글자를 그린다. 미러에서 parse 가 알려 준 위치마다 모양을 입힌다:
    *   ㅇ 글자를 붙여 받침 효과를 더한 글자 묶음(앞 글자 + 붙은 ㅇ 글자들) → 노란 밑줄 (mark)
    *   ㅎ 초성 글자(쉼)                                                      → 흐리게 (.dim)
-   *   따옴표·중괄호·대괄호 트랙(구간 기호)                                    → 노란 글자 (.sym) */
+   *   따옴표·중괄호·대괄호 트랙(구간 기호)                                    → 종류별 색 글자 (.sym + .c-quote/.c-brace/.c-bracket/.c-cnt/.c-len) */
   let noteEls = new Map();                                // 입력창 미러의 소리 나는 글자 항목 → 요소 (연주 깜빡임용)
   function updateMirror(items) {
     const text = el.text.value;
@@ -565,7 +584,9 @@
       } else if (it.hRest) {
         leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'dim' });
       } else if (it.kind === 'mark' || it.kind === 'len' || it.kind === 'cnt') {
-        leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'sym' });   // 따옴표·중괄호·[숫자·]·(아)
+        // 구간 기호: 종류마다 다른 글자색 (따옴표 · 중괄호 · 대괄호 · (숫자) · (모음))
+        const c = it.kind === 'len' ? 'c-len' : it.kind === 'cnt' ? 'c-cnt' : it.group === 'br' ? 'c-brace' : it.group === 'tr' ? 'c-bracket' : 'c-quote';
+        leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'sym ' + c });
       }
     }
     el.mirror.textContent = '';
@@ -573,7 +594,7 @@
     let pos = 0, gi = 0, parent = el.mirror, groupEnd = -1;
     const addText = (upto) => { if (upto > pos) parent.appendChild(document.createTextNode(text.slice(pos, upto))); };
     for (const lf of leaves) {
-      if (lf.a < pos) continue;                          // 겹치는 구간은 건너뛴다
+      if (!(lf.a >= pos)) continue;                      // 겹치거나 위치를 모르는 구간은 건너뛴다 (위치가 없으면 글 전체가 미러에 한 번 더 그려져 입력창이 엉망이 된다)
       addText(lf.a);
       while (gi < groups.length && groups[gi].a < lf.a) gi++;
       if (parent === el.mirror && gi < groups.length && groups[gi].a === lf.a) {
@@ -1313,6 +1334,34 @@
     try { localStorage.setItem(FLASH_KEY, flashOn ? 'on' : 'off'); } catch (e) {}
   });
   el.text.addEventListener('scroll', () => { el.mirror.scrollTop = el.text.scrollTop; });   // 강조 밑줄이 글자와 함께 스크롤
+  /* ───────────── 변환 규칙 탭 ─────────────
+   * 규칙 패널은 구역(초성·쌍자음·중성·종성·기호·리듬)별 탭으로 나뉜다. 마지막으로 본 탭은 기억해 둔다. */
+  const RULE_TAB_KEY = 'rulesTab';
+  const ruleTabs = [...document.querySelectorAll('.rule-tab')];
+  function selectRuleTab(key, focus) {
+    if (!ruleTabs.some((t) => t.dataset.tab === key)) key = ruleTabs[0].dataset.tab;
+    for (const t of ruleTabs) {
+      const on = t.dataset.tab === key;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+      $('rulePanel-' + t.dataset.tab).hidden = !on;
+    }
+    document.querySelector('.rule-body').scrollTop = 0;
+    try { localStorage.setItem(RULE_TAB_KEY, key); } catch (e) {}
+  }
+  ruleTabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectRuleTab(t.dataset.tab));
+    t.addEventListener('keydown', (e) => {               // 좌우 화살표·Home·End 로 탭 이동
+      const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? ruleTabs.length - 1 : null;
+      if (to == null) return;
+      e.preventDefault();
+      selectRuleTab(ruleTabs[(to + ruleTabs.length) % ruleTabs.length].dataset.tab, true);
+    });
+  });
+  let savedRuleTab = null;
+  try { savedRuleTab = localStorage.getItem(RULE_TAB_KEY); } catch (e) {}
+  selectRuleTab(savedRuleTab || 'cho');
+
   /* ───────────── 퍼포먼스 모드 ─────────────
    * 켜면 입력창을 잠그고(읽기 전용, 불러오기도 막음) 규칙 패널·입력창 대신 지금 연주하는 글자를 크게 보여 준다.
    * 가운데에 현재 글자, 왼쪽에 지나간 글자, 오른쪽에 다음에 연주할 글자를 작게(멀수록 흐리게) 놓는다.

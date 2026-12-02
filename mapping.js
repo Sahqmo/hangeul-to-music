@@ -385,12 +385,12 @@
       } else if (/[a-zA-Z]/.test(ch)) {
         const idx = (ch.toLowerCase().charCodeAt(0) - 97) % 7;
         const p = degreePitch(idx, 0, free);         // 4도·7도는 한글 글자와 같이 접힘 (자유 모드는 그대로)
-        items.push({ kind: 'syl', ch, deg: p.deg, gdeg: p.gdeg, oct: 0, beats: PLAIN_BEATS, grace: false, slide: false, tense: false,
+        items.push({ kind: 'syl', ch, at: pos, deg: p.deg, gdeg: p.gdeg, oct: 0, beats: PLAIN_BEATS, grace: false, slide: false, tense: false,
                      soft: false, accent: false, finalKind: null, bassDeg: null, jamo: '알파벳 → ' + (idx + 1) + '도' });
       } else if (/[0-9]/.test(ch)) {
         const idx = Number(ch) % 7;
         const p = degreePitch(idx, 0, free);
-        items.push({ kind: 'syl', ch, deg: p.deg, gdeg: p.gdeg, oct: 0, beats: PLAIN_BEATS, grace: false, slide: false, tense: false,
+        items.push({ kind: 'syl', ch, at: pos, deg: p.deg, gdeg: p.gdeg, oct: 0, beats: PLAIN_BEATS, grace: false, slide: false, tense: false,
                      soft: false, accent: false, finalKind: null, bassDeg: null, jamo: '숫자 → ' + (idx + 1) + '도' });
       }
       // 그 외 문자(이모지, 기호 등)는 무시
