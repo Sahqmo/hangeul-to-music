@@ -1,4 +1,4 @@
-/* 글가락 — 스타일 (라이트/다크는 <html data-theme="…"> 로 전환) */
+/* 가락글 — 스타일 (라이트/다크는 <html data-theme="…"> 로 전환) */
 
 /* ───────────── 디자인 토큰 ───────────── */
 :root {
@@ -185,7 +185,20 @@ textarea::selection { background: rgba(var(--accent-rgb), .3); color: transparen
   text-decoration: underline; text-decoration-color: var(--merge-line);
   text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none;
 }
-.mirror .dim { opacity: .32; }                    /* ㅎ 초성(쉼): 소리가 나지 않으니 흐리게 */
+.chord-hint {
+  position: absolute; right: 14px; bottom: 12px; z-index: 2; pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 6px 8px; box-shadow: var(--shadow); backdrop-filter: blur(4px);
+}
+.chord-hint[hidden] { display: none; }
+.chord-hint table { border-collapse: separate; border-spacing: 2px; font-size: 12px; line-height: 1.2; }
+.chord-hint td { min-width: 38px; padding: 3px 4px; text-align: center; border-radius: 6px; white-space: nowrap; }
+.chord-hint .roman td { color: var(--dim); font-size: 10.5px; font-style: italic; }
+.chord-hint .name td { color: var(--text); font-weight: 650; }
+.chord-hint .fin td { color: var(--chord); font-weight: 700; font-size: 15px; }
+.chord-hint td.cur { background: rgba(var(--chord-rgb), .22); outline: 1px solid rgba(var(--chord-rgb), .6); }
+.mirror .dim { opacity: .32; }
+.mirror .cmt { color: var(--dim); }                 /* # 주석 줄: 연주되지 않으니 흐리게 (글자 모양은 그대로 — 입력창과 폭이 어긋나면 안 된다) */                    /* ㅎ 초성(쉼): 소리가 나지 않으니 흐리게 */
 .c-quote { color: var(--sym-quote); }       /* 따옴표 " ' */
 .c-brace { color: var(--sym-brace); }       /* 중괄호 { } */
 .c-bracket { color: var(--sym-bracket); }   /* 대괄호 [숫자 ] */
@@ -193,6 +206,7 @@ textarea::selection { background: rgba(var(--accent-rgb), .3); color: transparen
 .c-len { color: var(--sym-len); }           /* (모음): 길이·음정 */
 .input-wrap.plain .mirror .dim { opacity: 1; }          /* 글자 색 강조 끔: 모두 기본 글자색 */
 .input-wrap.plain .mirror .sym { color: inherit; }
+.input-wrap.plain .mirror .cmt { color: inherit; }
 /* 연주 깜빡임: 지금 울리는 글자 뒤에 옅은 색이 번졌다 사라진다 (입력창 글자는 미러 위에서 투명하므로 레이아웃은 그대로) */
 .mirror .n.flash { animation: noteFlash .45s ease-out; border-radius: 4px; }
 @keyframes noteFlash { from { background: rgba(var(--accent-rgb), .3); } to { background: rgba(var(--accent-rgb), 0); } }
@@ -271,6 +285,9 @@ kbd { padding: 1px 6px; font: inherit; font-size: 12px; background: var(--surfac
 .mark.loop, .mark.repeat { color: var(--sym-brace); }
 .chip.par:not(.on) { border-color: rgba(var(--par-rgb), .6); background: rgba(var(--par-rgb), .1); }   /* 병렬 트랙([2 …] 등)의 글자 */
 .mark.track { color: var(--sym-bracket); }
+.chip.chord-only:not(.on) { border-color: rgba(var(--chord-rgb), .6); background: rgba(var(--chord-rgb), .1); }   /* 으+코드 받침: 멜로디 없이 코드만 */
+.chip.chord-only small { color: var(--chord); font-weight: 700; }
+.chip.chord-only.on small { color: #fff; }
 .chip.tie { border-style: dashed; }   /* ㅇ 이음: 새 음 없이 앞 음을 잇는 칩 */
 .mark.len { font-size: 17px; color: var(--sym-len); }
 .mark.cnt { font-size: 17px; color: var(--sym-cnt); }

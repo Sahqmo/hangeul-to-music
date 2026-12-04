@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>글가락</title>
+<title>가락글</title>
 <script>
   /* 첫 화면이 깜빡이지 않도록 렌더링 전에 테마를 정한다: 저장된 선택 → 없으면 OS 설정 */
   (function () {
@@ -23,7 +23,7 @@
 <header class="topbar">
   <div class="brand">
     <div class="logo" aria-hidden="true">♪</div>
-    <h1>글가락</h1>
+    <h1>가락글</h1>
   </div>
 
   <div class="controls">
@@ -57,15 +57,11 @@
         <option value="none">없음</option>
         <option value="metronome">메트로놈</option>
         <option value="drums8">8비트 드럼</option>
-      </select>
-    </div>
-    <div class="field narrow">
-      <label class="field-label" for="grid" title="~ 기호를 쓰면 앞 음이 이 간격의 다음 선까지 이어집니다">~ 정렬</label>
-      <select id="grid">
-        <option value="0.5">8분음표</option>
-        <option value="1" selected>4분음표</option>
-        <option value="2">2분음표</option>
-        <option value="4">마디(4박)</option>
+        <option value="drums16">16비트 드럼</option>
+        <option value="disco">디스코</option>
+        <option value="house">하우스</option>
+        <option value="ukg">UK 개러지</option>
+        <option value="dnb">드럼 앤 베이스</option>
       </select>
     </div>
     <div class="field slider">
@@ -115,7 +111,7 @@
 <aside class="rules" aria-label="변환 규칙">
   <div class="rule-head">
   <h2>변환 규칙</h2>
-  <p class="rule-lead">한 글자(음절) = 음 하나. 초성이 높이, 중성이 길이를 정하고, 종성이 옥타브를 옮기거나 코드를 붙입니다.</p>
+  <p class="rule-lead">한 글자(음절) = 음 하나. 초성이 높이, 중성이 길이를 정하고, 종성이 옥타브·샵/플랫·연주법·꾸밈음·코드·전조를 더합니다.</p>
   <div class="rule-tabs" role="tablist" aria-label="규칙 구역">
     <button type="button" role="tab" class="rule-tab" id="ruleTab-cho" data-tab="cho" aria-controls="rulePanel-cho" aria-selected="false" tabindex="-1">초성</button>
     <button type="button" role="tab" class="rule-tab" id="ruleTab-ssang" data-tab="ssang" aria-controls="rulePanel-ssang" aria-selected="false" tabindex="-1">쌍자음</button>
@@ -129,92 +125,86 @@
   <section class="rule-panel" id="rulePanel-cho" role="tabpanel" aria-labelledby="ruleTab-cho" hidden>
   <h3>초성 → 음 높이 <small>(C Major 기준 도수)</small></h3>
   <div id="freeRules" hidden>
-    <p style="margin-top:0"><b>자유 모드</b>: 접는 음 없이 <b>7음 전부</b>를 그대로 연주합니다. 4도(파)·7도(시)도 그 음이 그대로 울립니다.</p>
+    <p style="margin-top:0"><b>자유 모드</b>: 접는 음 없이 <b>7음 전부</b>를 그대로 연주합니다. <b>ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ</b> = 도 레 미 파 솔 라 시, 그 <b>한 옥타브 위</b>가 <b>ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ</b> 입니다.</p>
     <table>
-      <thead><tr><th>도수</th><th>평음</th><th>격음<br><small>+1옥타브</small></th></tr></thead>
+      <thead><tr><th>도수</th><th>기본</th><th>한 옥타브 위</th></tr></thead>
       <tbody>
-        <tr><td>1 도</td><td>ㄱ</td><td>ㅋ</td></tr>
-        <tr><td>2 레</td><td>ㄴ</td><td>–</td></tr>
-        <tr><td>3 미</td><td>ㄷ</td><td>ㅌ</td></tr>
-        <tr><td>4 파</td><td>ㄹ</td><td>–</td></tr>
-        <tr><td>5 솔</td><td>ㅁ</td><td>–</td></tr>
+        <tr><td>1 도</td><td>ㄱ</td><td>ㅇ</td></tr>
+        <tr><td>2 레</td><td>ㄴ</td><td>ㅈ</td></tr>
+        <tr><td>3 미</td><td>ㄷ</td><td>ㅊ</td></tr>
+        <tr><td>4 파</td><td>ㄹ</td><td>ㅋ</td></tr>
+        <tr><td>5 솔</td><td>ㅁ</td><td>ㅌ</td></tr>
         <tr><td>6 라</td><td>ㅂ</td><td>ㅍ</td></tr>
-        <tr><td>7 시</td><td>ㅅ ㅈ</td><td>ㅊ</td></tr>
+        <tr><td>7 시</td><td>ㅅ</td><td>ㅎ</td></tr>
       </tbody>
     </table>
-    <p>ㅈ·ㅊ도 접지 않고 7도(시)로 울립니다. 받침 ㅇ(접지 않은 원래 음)은 효과가 없고, <b>?</b>는 4도·7도 자리도 건너뛰지 않고 한 칸씩 올립니다.</p>
+    <p><b>?</b>는 4도·7도 자리도 건너뛰지 않고 한 칸씩 올립니다.</p>
   </div>
   <div id="pentaRules">
   <p style="margin-top:0"><b>간단 모드</b>: 기본 음은 장조의 <b>5음(도·레·미·솔·라)</b>입니다. 반음 충돌을 만드는 4도(파)·7도(시)는 소리 내지 않고, 이웃 음으로 <b>접어서</b> 연주합니다.</p>
   <table>
-    <thead><tr><th>도수</th><th>평음</th><th>격음<br><small>+1옥타브</small></th></tr></thead>
+    <thead><tr><th>도수</th><th>기본</th><th>한 옥타브 위</th></tr></thead>
     <tbody>
-      <tr><td>1 도</td><td>ㄱ</td><td>ㅋ</td></tr>
-      <tr><td>2 레</td><td>ㄴ</td><td>–</td></tr>
-      <tr><td>3 미</td><td>ㄷ</td><td>ㅌ</td></tr>
-      <tr><td>5 솔</td><td>ㅁ</td><td>–</td></tr>
+      <tr><td>1 도</td><td>ㄱ</td><td>ㅇ</td></tr>
+      <tr><td>2 레</td><td>ㄴ</td><td>ㅈ</td></tr>
+      <tr><td>3 미</td><td>ㄷ</td><td>ㅊ</td></tr>
+      <tr><td>5 솔</td><td>ㅁ</td><td>ㅌ</td></tr>
       <tr><td>6 라</td><td>ㅂ</td><td>ㅍ</td></tr>
     </tbody>
   </table>
   <table style="margin-top:12px">
     <tbody>
-      <tr><th>ㄹ</th><td><b>4도(파) → 5도(솔)</b></td></tr>
-      <tr><th>ㅅ</th><td><b>7도(시) → 위의 1도(도)</b></td></tr>
-      <tr><th>ㅈ · ㅊ</th><td><b>7도(시) → 6도(라)</b> <small>(ㅊ은 +1옥타브)</small></td></tr>
+      <tr><th>ㄹ · ㅋ</th><td><b>4도(파) → 5도(솔)</b> <small>(ㅋ은 한 옥타브 위)</small></td></tr>
+      <tr><th>ㅅ · ㅎ</th><td><b>7도(시) → 위의 1도(도)</b> <small>(ㅎ은 한 옥타브 위)</small></td></tr>
     </tbody>
   </table>
   <p>접힌 음이 그 글자의 음입니다. 글자 칩에는 <b>7→1</b>처럼 접히는 방향이 표시됩니다.</p>
   </div>
-  <p><b>ㅇ</b>은 새 음 없이 <b>앞의 음을 자기 모음 길이만큼 이어 늘입니다</b>(이음). 예) <b>가아</b> = 가의 2박 + 아의 2박 = 4박 동안 한 음이 울림. 따옴표 안에서는 한 칸 분량만큼 늘어납니다. 앞이 스타카토 음이면 쉼만 길어지고, ㅎ 쉼이면 쉼이 길어집니다. 글 맨 앞이나 줄바꿈 바로 뒤처럼 이을 음이 없으면 그만큼 쉽니다. ㅇ 글자 자신의 받침은 길이에 영향이 없고, <b>종성</b> 탭의 <b>붙여 쓰기</b>로만 앞 음에 효과를 더합니다.</p>
-  <p><b>ㅎ</b>은 소리를 내지 않고 <b>모음 길이만큼 쉽니다</b>. 받침이 있어도 옥타브·코드 효과는 없습니다.</p>
+  <p><small>이음(앞 음을 늘임)과 쉼표는 초성이 아니라 <b>종성</b>(ㅁ · ㅎ)이 맡습니다.</small></p>
   </section>
   <section class="rule-panel" id="rulePanel-ssang" role="tabpanel" aria-labelledby="ruleTab-ssang" hidden>
   <h3>쌍자음 → 검은 건반 <small id="tenseKey"></small></h3>
-  <p style="margin-top:0">쌍자음 5개는 <b>스케일에 속하지 않는 음 5개</b>를 낮은 음부터 순서대로 맡습니다. C Major에서는 정확히 검은 건반 5개입니다. 길이는 일반 글자와 같고, 더 세게(악센트) 연주합니다.</p>
+  <p style="margin-top:0"><b>자유 모드</b>: 쌍자음 5개는 <b>스케일에 속하지 않는 음 5개</b>를 낮은 음부터 순서대로 맡습니다. C Major에서는 정확히 검은 건반 5개입니다(옥타브 이동 없음). <b>간단 모드</b>에서는 짝이 되는 평음의 음을 칩니다: ㄲ=ㄱ · ㄸ=ㄷ · ㅃ=ㅂ · ㅆ=ㅅ · ㅉ=ㅈ. 두 모드 모두 길이는 일반 글자와 같고, 더 세게(악센트) 연주합니다.</p>
   <table id="tenseTable"><tbody></tbody></table>
-  <p>쌍자음 음에서 ㅇ은 그 음을 반복하고, ?는 반음 올립니다. 키와 스케일을 바꾸면 이 표도 바뀝니다.</p>
+  <p>아래 표는 자유 모드의 음입니다. 쌍자음 음에서 ?는 반음 올립니다. 키와 스케일을 바꾸면 이 표도 바뀝니다.</p>
   </section>
   <section class="rule-panel" id="rulePanel-jung" role="tabpanel" aria-labelledby="ruleTab-jung" hidden>
   <h3>중성 → 음표 길이</h3>
-  <p style="margin-top:0">모음을 <b>핵모음 + 변형</b>으로 나눠 길이를 정합니다. 입이 크게 벌어질수록 길고, 소리가 더 움직일수록 변형이 붙습니다.</p>
+  <p style="margin-top:0">길이를 받은 모음은 몇 개뿐이고, <b>나머지 모음은 모두 8분음표</b>입니다.</p>
   <table>
     <tbody>
-      <tr><th>① 핵모음<br><small>기본 길이</small></th><td>ㅣ ㅜ = 16분 · ㅡ ㅗ = 8분<br>ㅓ = 4분 · ㅏ = 2분</td></tr>
-      <tr><th>② ㅣ로 끝남<br><small>ㅐ ㅔ ㅚ ㅟ ㅢ</small></th><td>한 단계 긴 음표 (×2)</td></tr>
-      <tr><th>③ y 반모음<br><small>ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ</small></th><td><b>점음표</b> (×1.5)</td></tr>
-      <tr><th>④ w 반모음<br><small>ㅘ ㅝ ㅙ ㅞ</small></th><td>ㅗ/ㅜ보다 한 단계 긴 음표의 <b>셋잇단음표</b> (×2 × ⅔)</td></tr>
+      <tr><th>① 음표</th><td>ㅣ = 16분 · ㅏ = 8분 · ㅓ = 4분<br>ㅗ = 2분 · ㅜ = 온음표</td></tr>
+      <tr><th>② 점음표<br><small>y 반모음 ㅑ ㅕ ㅛ ㅠ</small></th><td>ㅏ ㅓ ㅗ ㅜ의 <b>점음표</b> (×1.5)<br>ㅑ = 점8분 · ㅕ = 점4분 · ㅛ = 점2분 · ㅠ = 점온음표</td></tr>
+      <tr><th>③ 점16분<br><small>예외</small></th><td><b>ㅢ</b> = 점16분음표 (ㅣ에는 y가 붙은 모음이 없어서 따로 맡음)</td></tr>
+      <tr><th>④ 그 밖의 모음</th><td>ㅡ ㅐ ㅔ ㅚ ㅟ ㅒ ㅖ ㅘ ㅝ ㅙ ㅞ = <b>8분음표</b></td></tr>
     </tbody>
   </table>
-  <p>예) ㅓ=4분 → ㅔ=2분(②), ㅕ=점4분(③), ㅏ=2분 → ㅒ=점온음표(②+③), ㅜ=16분 → ㅝ=8분 셋잇단(④).</p>
-  <p><b>온음표</b>는 가장 긴 모음 ㅐ(4박)입니다. 더 늘리고 싶으면 뒤에 <b>~</b>를 붙입니다.</p>
+  <p>셋잇단음표는 지금 쓰지 않습니다. <b>온음표</b>보다 더 길게 쉬고 싶으면 <b>~</b>를 겹쳐 씁니다.</p>
   <table id="vowelTable">
     <thead><tr><th>음표</th><th>모음</th><th>박</th></tr></thead>
     <tbody></tbody>
   </table>
-  <p>표기: <b>8.</b> = 점8분음표 · <b>4³</b> = 4분 셋잇단음표. 글자 칩에도 같은 약어가 표시됩니다.</p>
+  <p>표기: <b>8.</b> = 점8분음표 · <b>16.</b> = 점16분음표. 글자 칩에도 같은 약어가 표시됩니다.</p>
   </section>
   <section class="rule-panel" id="rulePanel-jong" role="tabpanel" aria-labelledby="ruleTab-jong" hidden>
-  <h3>종성(받침) → 옥타브 · 반음 · 코드 · 연주 방식</h3>
+  <h3>종성(받침) → 옥타브 · 반음 · 연주법 · 코드 · 전조</h3>
+  <p style="margin-top:0">종성은 <b>받침 글자 그대로</b> 효과를 냅니다. 한 글자에는 효과 하나이고, 아래에 없는 받침(ㄴ ㄲ ㅆ ㅇ ㄵ ㄶ ㅄ, 받침 없음)은 효과가 없습니다.</p>
   <table>
     <tbody>
-      <tr><th>ㄱ</th><td>옥타브 1개 위 (+1)</td></tr>
-      <tr><th>ㄷ</th><td>옥타브 1개 아래 (−1)</td></tr>
-      <tr><th>ㅋ</th><td>옥타브 2개 위 (+2)</td></tr>
-      <tr><th>ㅌ</th><td>옥타브 2개 아래 (−2)</td></tr>
-      <tr><th>ㅂ</th><td>반음 1개 올림 (+1)</td></tr>
-      <tr><th>ㅈ</th><td>반음 1개 내림 (−1)</td></tr>
-      <tr><th>ㅍ</th><td>반음 2개 올림 (+2)</td></tr>
-      <tr><th>ㅊ</th><td>반음 2개 내림 (−2)</td></tr>
-      <tr><th>ㅅ</th><td><b>스타카토</b>: 소리는 0.25박만 내고, 글자의 남은 길이는 쉼 (~ 로도 늘어나지 않음)</td></tr>
-      <tr><th>ㅆ</th><td><b>길이 절반</b>: 이 글자의 길이를 절반으로 줄임 (줄어든 만큼 다음 글자가 일찍 시작, 따옴표 안에서는 고정된 길이의 절반)</td></tr>
-      <tr><th>ㅇ</th><td><b>접지 않은 원래 음</b>: ㄹ ㅅ ㅈ ㅊ 는 접지 않고 파·시 그대로 연주. 접히지 않는 글자(도·레·미·솔·라)는 효과 없음</td></tr>
-      <tr><th>ㅎ</th><td><b>코드</b>: 이 글자의 음을 근음으로 한 3화음을 한 옥타브 아래에서 같은 길이로 함께 연주</td></tr>
-      <tr><th>그 외</th><td>영향 없음</td></tr>
+      <tr><th>ㄱ · ㅋ</th><td>옥타브 <b>+1 · +2</b> <small>(초성의 옥타브와 합산)</small></td></tr>
+      <tr><th>ㄷ · ㅌ</th><td>옥타브 <b>−1 · −2</b></td></tr>
+      <tr><th>ㅍ · ㅂ</th><td><b>샵(♯) · 플랫(♭)</b>: 반음 +1 · −1 (스케일 밖의 음)</td></tr>
+      <tr><th>ㅅ</th><td><b>스타카토</b>: 소리는 0.25박만 내고, 글자의 남은 길이는 쉼</td></tr>
+      <tr><th>ㄹ</th><td><b>비브라토</b></td></tr>
+      <tr><th>ㅈ · ㅊ</th><td><b>꾸밈음</b>: 이 음의 <b>반음 · 온음 아래</b> 음을 글자 머리에서 짧게 치고 본음으로. 글자 길이는 그대로(본음이 그만큼 짧아짐)</td></tr>
+      <tr><th>ㅎ</th><td><b>쉼표</b>: 초성을 무시하고 모음 길이만큼 쉼</td></tr>
+      <tr><th>ㅁ</th><td><b>연음</b>: 초성을 무시하고 앞 음을 모음 길이만큼 이어 늘임. 앞 글자에 바로 붙여 쓰면 입력창에서 앞 글자와 함께 노란 밑줄 (글 맨 첫 글자의 ㅁ 받침은 이을 음이 없어 무시하고 보통 글자로 읽음. 줄바꿈이 아닌 ~ 뒤처럼 이을 음이 없으면 그만큼 쉼)</td></tr>
+      <tr><th>ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ</th><td><b>코드 1도 · 2도 · 3도 · 4도 · 5도 · 6도 · 7도</b>: 스케일(조성)의 N도 위에 쌓은 다이어토닉 3화음을 멜로디 한 옥타브 아래에서 같은 길이로 함께 연주. 멜로디 음과는 상관없음 (C Major에서 <b>갉</b> = 도 멜로디 + C(도미솔), <b>갊</b> = 도 멜로디 + Dm(레파라)).<br><b>으+코드 받침</b>(<b>읅 읆 읇 …</b>)이면 <b>멜로디(탑노트) 없이 코드만</b> 치고 글자 칩에도 초록색 코드 이름만 나옴 (길이는 '으'의 8분).<br><b>코드 옥타브</b>: 코드 글자 바로 뒤에 <b>으+옥타브 받침</b>을 붙이면 코드가 그만큼 옮겨짐 — <b>윽</b> +1 · <b>읔</b> +2 · <b>읃</b> −1 · <b>읕</b> −2 (예: <b>갉윽</b>, <b>읅읃</b>). 이때 멜로디 음의 옥타브는 그대로</td></tr>
+      <tr><th>ㄳ</th><td><b>전조</b>: 이 글자의 음이 <b>다음 글자부터 으뜸음</b>이 됨 (스케일 종류는 그대로, 이 글자 자신은 옛 조로 연주, 이후 계속 유지)</td></tr>
     </tbody>
   </table>
-  <p>받침 글자 그대로 봅니다(ㄳ ㄺ 같은 다른 받침은 영향 없음). 격음 초성의 +1 옥타브와는 더해지고, 반음 이동은 옥타브 이동과 따로 더해집니다(예: 갑 = 도♯). ㅇ 초성 글자는 자기 받침으로는 효과를 내지 못하고, 아래 붙여 쓰기로만 앞 음에 효과를 더합니다.</p>
-  <p><b>붙여 쓰기</b>: 받침 하나에는 효과를 하나만 걸 수 있으니, <b>ㅇ 초성 글자를 뒤에 붙여</b> 효과를 더합니다. 소리 나는 글자 바로 뒤에 띄어 쓰지 않고 붙인 ㅇ 글자에 효과가 있는 받침이 있으면, 그 받침의 효과를 앞 글자의 음에 더하고 <b>그 글자의 모음 길이만큼 음도 이어 늘입니다</b>. 예) <b>갘앗</b> = ㅋ(+2옥타브)과 ㅅ(스타카토)을 한 음에 더하고 ㅏ 길이(2박)만큼 이어짐, <b>갘옷</b> = 같은 효과에 ㅗ 길이만큼 이어짐. 모음이 <b>ㅡ</b>이면(<b>갘읏</b>) 길이는 그대로 두고 효과만 더합니다. 옥타브·반음은 합산되고, 더 붙여 써도(갘읏앋) 같은 앞 글자에 계속 더해집니다. 공백·기호가 끼거나, 받침이 없거나 효과가 없는 받침(ㄴ ㅁ 등)이면 효과 없이 이어 늘이기만 합니다. 글자 칩에는 이음 글자가 따로 표시되고, 입력창에서는 효과를 더한 묶음에 노란 밑줄이 그어집니다.</p>
-  <p><b>ㅎ 코드</b>: 스케일 안의 음이면 스케일에서 한 칸씩 건너뛰어 쌓은 다이어토닉 3화음입니다. C Major에서 <b>갛</b> = C 멜로디 + Cmaj(C·E·G), <b>닿</b> = E 멜로디 + Emin(E·G·B). 스케일 밖의 음(쌍자음)은 장3화음을 쌓습니다. 접히는 글자(ㄹ ㅅ ㅈ ㅊ)는 접힌 음이 근음입니다.</p>
+  <p>받침으로 길이가 바뀌는 것은 <b>쉼표 · 연음 · 스타카토</b>뿐이고, 나머지는 길이를 건드리지 않습니다. 쉼표·연음은 글자 자신의 시간을 쓰므로 붙여 쓰기가 안 됩니다.</p>
+  <p><b>붙여 쓰기</b>: 받침 하나에는 효과 하나만 걸 수 있으니, <b>"으"(ㅇ + ㅡ) 글자에 받침을 붙여</b> 앞 글자에 효과를 더합니다. 소리 나는 글자 바로 뒤에 띄어 쓰지 않고 붙인 <b>으+받침</b>은 새 음 없이 그 받침의 효과를 앞 글자의 음에 더하고 길이는 늘리지 않습니다. 예) <b>가읔</b> = 가(도)에 ㄱ(+1옥타브)을 더함, <b>갘읏</b> = 가의 자기 받침 ㅋ(+2옥타브)에 ㅅ(스타카토)을 더해 한 음에 함께. 옥타브·반음은 합산되고, 꾸밈음과 코드는 마지막 것이 우선합니다. 단 코드가 있는 글자에 붙인 옥타브 받침(윽 읔 읃 읕)은 멜로디가 아니라 <b>코드</b>의 옥타브를 옮깁니다. 공백·기호가 끼거나 앞이 소리 나는 글자가 아니면, 받침이 없거나 효과 없는 받침이면, 쉼표·연음이면 붙지 않고 그냥 소리 나는 글자 "으"(도′)로 읽힙니다. 입력창에서는 효과를 더한 묶음에 노란 밑줄이 그어집니다.</p>
   </section>
   <section class="rule-panel" id="rulePanel-sym" role="tabpanel" aria-labelledby="ruleTab-sym" hidden>
   <h3>문장 부호 · 기타</h3>
@@ -222,18 +212,20 @@
     <tbody>
       <tr><th>공백</th><td>쉼 없음 (띄어쓰기는 연주에 영향 없음)</td></tr>
       <tr><th>, . …</th><td>연주에 영향 없음 (쉼이 아님)</td></tr>
-      <tr><th>줄바꿈</th><td><b>다음 마디 첫 박까지</b> 쉼. 다음 줄은 항상 마디 처음에서 시작. 줄이 마디 선에서 딱 끝나면 쉼 없이 넘어가고, 빈 줄은 한 마디를 통째로 쉼</td></tr>
-      <tr><th>" " · ' '</th><td><b>구간 표시</b>: 따옴표 안에 아래 <b>(아)</b> 같은 소괄호 표시를 써서 그 구간의 음표(와 ㅎ 쉼) 길이를 고정하거나 음정을 바꿈. 표시가 없으면(또는 처음~첫 표시 전) 글자 본래 길이 그대로. 고정된 음은 받침으로 늘어나지 않음(<b>~</b>로는 늘일 수 있음). 큰따옴표 안에 작은따옴표를 겹쳐 쓸 수 있고, 안쪽 따옴표가 정한 값이 우선</td></tr>
-      <tr><th>(아)</th><td>따옴표 안에서 소괄호로 감싼 <b>ㅇ 초성 글자</b>를 쓰면, <b>그 뒤부터 다음 (ㅇ 글자)가 나오기 전까지</b> 그 글자 모음의 길이로 고정. 예) <b>"(아)가나(오)다라"</b> → 가·나 2박씩, 다·라 8분씩. 중성이 <b>ㅡ</b>이면 <b>(으)</b> 길이 고정을 풀고 각 글자가 적힌 모음 길이 그대로(<b>"(아)가나(으)다라"</b> → 다·라는 원래 길이). 따옴표 처음에 표시가 없어도 같음(첫 표시부터 고정 시작). ㅇ 초성이 없는 (ㅏ) 같은 것은 표시가 아님. 소리는 없고, 따옴표 밖에서는 효과 없음.
-        <br>소괄호 글자에 <b>받침 ㄱ ㅋ ㄷ ㅌ(옥타브) · ㅂ ㅍ ㅈ ㅊ(반음)</b>이 있으면 그 구간의 <b>모든 음</b>에 같은 음정 변화도 적용. 예) <b>"(옥)가나다"</b> → 모두 8분 길이에 1옥타브 위, <b>"(윽)가나다"</b> → 글자 본래 길이로 1옥타브 위, <b>"(앋)가나다"</b> → 2박에 1옥타브 아래. 표시가 나올 때마다 길이와 음정 변화가 통째로 바뀌고, 받침이 없는 (아)는 음정 변화를 없앰. 다른 받침(ㄴ ㅅ 등)은 무시</td></tr>
+      <tr><th>-</th><td><b>받침 효과 무시</b>: 글자 <b>바로 뒤</b>에 하이픈(-)을 붙이면 그 글자의 종성 기능을 무시하고 받침 없는 글자처럼 읽음 (예: <b>각-</b> = 가). 하이픈 자체는 소리·길이가 없음. 으+받침(<b>읔-</b>), 쉼표·연음·코드 받침에도 똑같이 적용</td></tr>
+      <tr><th>#</th><td><b>주석</b>: 줄 <b>맨 앞</b>에 # 를 쓰면 그 줄 끝까지 읽지 않음 (소리·길이·쉼·기호 모두 없음). 줄바꿈은 그대로. 입력창에서는 흐린 글자로 보임. 줄 중간의 #는 주석이 아니라 무시되는 기호</td></tr>
+      <tr><th>줄바꿈</th><td>글자 띠에서 줄만 나눔. <b>박자에는 영향이 없음</b> (쉼은 <b>~</b> 가 만듦)</td></tr>
+      <tr><th>" " · ' '</th><td><b>구간 표시</b>: 따옴표 안에 아래 <b>(아)</b> 같은 소괄호 표시를 써서 그 구간의 음표(와 ㅎ 쉼) 길이를 고정하거나 음정을 바꿈. 표시가 없으면(또는 처음~첫 표시 전) 글자 본래 길이 그대로. 고정된 음은 받침으로 늘어나지 않음. 큰따옴표 안에 작은따옴표를 겹쳐 쓸 수 있고, 안쪽 따옴표가 정한 값이 우선</td></tr>
+      <tr><th>(아)</th><td>따옴표 안에서 소괄호로 감싼 <b>ㅇ 초성 글자</b>를 쓰면, <b>그 뒤부터 다음 (ㅇ 글자)가 나오기 전까지</b> 그 글자 모음의 길이로 고정. 예) <b>"(아)가나(오)다라"</b> → 가·나 8분씩, 다·라 2분씩. 중성이 <b>ㅡ</b>이면 <b>(으)</b> 길이 고정을 풀고 각 글자가 적힌 모음 길이 그대로(<b>"(아)가나(으)다라"</b> → 다·라는 원래 길이). 따옴표 처음에 표시가 없어도 같음(첫 표시부터 고정 시작). ㅇ 초성이 없는 (ㅏ) 같은 것은 표시가 아님. 소리는 없고, 따옴표 밖에서는 효과 없음.
+        <br>소괄호 글자에 <b>받침 ㄱ ㅋ ㄷ ㅌ(옥타브) · ㅍ ㅂ(반음)</b>이 있으면 그 구간의 <b>모든 음</b>에 같은 음정 변화도 적용. 예) <b>"(옥)가나다"</b> → 모두 2분 길이에 1옥타브 위, <b>"(윽)가나다"</b> → 글자 본래 길이로 1옥타브 위, <b>"(앋)가나다"</b> → 8분에 1옥타브 아래. 표시가 나올 때마다 길이와 음정 변화가 통째로 바뀌고, 받침이 없는 (아)는 음정 변화를 없앰. 다른 받침(ㄴ ㅅ 등)은 무시</td></tr>
       <tr><th>{ }</th><td><b>무한 반복</b>: 정지를 누를 때까지 중괄호 안을 되풀이. } 뒤의 글자는 연주되지 않음</td></tr>
       <tr><th>{ (N) }</th><td><b>구간 반복</b>: 중괄호 안에 <b>(숫자)</b>가 있으면 무한 반복 대신 그 구간을 <b>N번</b> 연주하고 다음으로 넘어감(0번이면 연주하지 않음, 최대 99). 중괄호를 겹쳐 쓸 수 있음. 예) <b>{{가나(2)}{다라(3)}}</b> → 가나 두 번, 다라 세 번을 한 바퀴로 해서 무한 반복. 안쪽에 무한 반복이 있으면 되풀이하지 않고, 둘 이상의 (숫자)는 첫 번째만 쓰임. 중괄호 밖의 (숫자)는 효과 없음</td></tr>
-      <tr><th>[1 ] [2 ]</th><td><b>병렬 트랙</b>: 대괄호 <b>바로 뒤의 첫 글자가 숫자</b>(0~9)이면 그 번호의 트랙(숫자로 시작하지 않는 [ 는 무시). 번호가 다른 블록은 이어 붙지 않고 <b>같은 박에서 동시에</b> 연주. 예) <b>[1 가나다라] [2 갛 낳]</b> → 멜로디와 ㅎ 받침 코드가 함께 울림. 번호가 같은 블록은 그 트랙 안에서 차례로 이어지고, 공백·줄바꿈만 사이에 둔 블록들이 한 묶음(묶음 뒤의 글은 가장 긴 트랙이 끝난 뒤에 이어짐). 안쪽 글자 규칙은 똑같이 적용되고, 안쪽의 중괄호도 그 트랙에 그대로 적용(<b>{…(N)}</b>은 그 트랙에서 N번, <b>{…}</b>는 그 트랙만 정지할 때까지 되풀이하고 다른 트랙은 한 번만 연주). 숫자는 번호로만 쓰이고 음이 되지 않음. 번호가 가장 작은 트랙이 글자 띠에 나오고, 나머지 트랙은 시간이 겹치므로 피아노 롤에서 보라색 막대로만 보임</td></tr>
+      <tr><th>[1 ] [2 ]</th><td><b>병렬 트랙</b>: 대괄호 <b>바로 뒤의 첫 글자가 숫자</b>(0~9)이면 그 번호의 트랙(숫자로 시작하지 않는 [ 는 무시). 번호가 다른 블록은 이어 붙지 않고 <b>같은 박에서 동시에</b> 연주. 예) <b>[1 가나다라] [2 다라마바]</b> → 두 트랙이 함께 울림. 번호가 같은 블록은 그 트랙 안에서 차례로 이어지고, 공백·줄바꿈만 사이에 둔 블록들이 한 묶음(묶음 뒤의 글은 가장 긴 트랙이 끝난 뒤에 이어짐). 안쪽 글자 규칙은 똑같이 적용되고, 안쪽의 중괄호도 그 트랙에 그대로 적용(<b>{…(N)}</b>은 그 트랙에서 N번, <b>{…}</b>는 그 트랙만 정지할 때까지 되풀이하고 다른 트랙은 한 번만 연주). 숫자는 번호로만 쓰이고 음이 되지 않음. 번호가 가장 작은 트랙이 글자 띠에 나오고, 나머지 트랙은 시간이 겹치므로 피아노 롤에서 보라색 막대로만 보임</td></tr>
       <tr><th>?</th><td>직전 음을 한 칸 올림 (4도·7도 자리는 건너뜀)</td></tr>
       <tr><th>!</th><td>직전 음에 강세</td></tr>
-      <tr><th>~</th><td>직전 음을 <b>다음 그리드 선까지 늘려서</b> 다음 글자가 그리드에 맞춰 시작하게 함. 이미 그리드 위에서 끝났다면 <b>한 칸 더</b> 늘어나므로, 겹쳐 쓰면(~~) 한 칸씩 계속 늘어남. 그리드 간격은 위쪽 "~ 정렬"에서 정함</td></tr>
+      <tr><th>~</th><td><b>다음 마디 첫 박까지 쉼</b>. 다음 글은 항상 마디 처음에서 시작. 마디 선에서 딱 끝났으면 쉼 없이 넘어가고, 바로 앞이 마디 선이거나 ~ 가 겹쳐 있으면(~~, 맨 앞) 한 마디를 통째로 쉼</td></tr>
       <tr><th>영문·숫자</th><td>값 % 7 로 도수 지정 (1박). 4도·7도는 ㄹ·ㅅ처럼 이웃 음으로 접힘 (자유 모드에서는 접지 않음)</td></tr>
-      <tr><th>ㅋㅋㅋ ㅠㅠ</th><td>자모 단독 입력도 연주</td></tr>
+      <tr><th>ㅋㅋㅋ ㅠㅠ</th><td>자모 단독 입력도 연주 (ㅋ 같은 자음은 그 초성의 음, ㅠ 같은 모음은 ㅇ 초성의 음)</td></tr>
     </tbody>
   </table>
 
@@ -245,6 +237,11 @@
     <tbody>
       <tr><th>메트로놈</th><td>매 박 클릭, 마디 첫 박은 높은 소리로 강세</td></tr>
       <tr><th>8비트 드럼</th><td>하이햇 8분음표 · 킥 1박·3박·3박 뒤 · 스네어 2박·4박</td></tr>
+      <tr><th>16비트 드럼</th><td>하이햇 16분음표(박마다 강세, 뒷박은 여리게) · 킥 1박·2박 뒤·3박 뒤 · 스네어 2박·4박</td></tr>
+      <tr><th>디스코</th><td>킥 매 박(4-on-the-floor) · 스네어 2박·4박 · 하이햇 8분음표(박마다 닫힌 하이햇, 뒷박마다 열린 하이햇)</td></tr>
+      <tr><th>하우스</th><td>킥 매 박 · 클랩 2박·4박 · 열린 하이햇 매 박 뒷박 · 16분 뒷박에 여린 닫힌 하이햇</td></tr>
+      <tr><th>UK 개러지</th><td>2-step: 킥 1박·3박 뒤(여린 킥 추가) · 스네어 2박·4박과 여린 고스트 스네어 · 셋잇단으로 흔들리는 셔플 하이햇(스윙) · 열린 하이햇</td></tr>
+      <tr><th>드럼 앤 베이스</th><td>킥 1박·3박 뒤 · 강한 스네어 2박·4박과 고스트 스네어 · 하이햇 8분음표 · 마디 끝 열린 하이햇. 템포를 160~175 BPM 으로 올리면 제 맛</td></tr>
     </tbody>
   </table>
   <p>멜로디는 첫 박에서 시작하고, 반주는 마지막 마디가 끝날 때까지 이어집니다. 무한 반복 중에는 반주도 멈추지 않고 계속됩니다.</p>
@@ -257,15 +254,16 @@
   <div class="input-wrap">
     <div id="textMirror" class="mirror" aria-hidden="true"></div>
     <textarea id="text" spellcheck="false" placeholder="여기에 한글 문장을 입력하세요">안녕하세요 반갑습니다.</textarea>
+    <div id="chordHint" class="chord-hint" hidden aria-hidden="true"></div>
   </div>
   <div class="editor-foot">
-    <label class="color-toggle" title="끄면 ㅎ 초성·따옴표·중괄호·대괄호도 모두 같은 글자색으로 보입니다 (노란 밑줄은 그대로)">
+    <label class="color-toggle" title="끄면 쉼표(ㅎ 받침)·따옴표·중괄호·대괄호도 모두 같은 글자색으로 보입니다 (노란 밑줄은 그대로)">
       <input id="colorToggle" type="checkbox" checked> 글자 색 강조
     </label>
     <label class="color-toggle" title="재생할 때 지금 울리는 글자를 입력창에서 약하게 깜빡입니다">
       <input id="flashToggle" type="checkbox" checked> 연주 깜빡임
     </label>
-    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <mark class="legend-merge">노란 밑줄</mark>은 ㅇ 글자를 붙여 받침 효과를 더한 한 음(예: 갘앗), 흐린 글자는 ㅎ 초성(쉼), 색 글자는 구간 기호입니다: <span class="legend-sym c-quote">따옴표</span> · <span class="legend-sym c-brace">중괄호</span> · <span class="legend-sym c-bracket">대괄호</span> · <span class="legend-sym c-cnt">(숫자)</span> · <span class="legend-sym c-len">(아)</span>. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
+    <span>글자에 마우스를 올리면 어떤 규칙이 적용됐는지 보입니다. <mark class="legend-merge">노란 밑줄</mark>은 으+받침을 붙여 받침 효과를 더한 한 음(예: 갘읏)이나 연음(ㅁ 받침)으로 이어진 한 음(예: 가암), 흐린 글자는 받침 쉼표(ㅎ), 색 글자는 구간 기호입니다: <span class="legend-sym c-quote">따옴표</span> · <span class="legend-sym c-brace">중괄호</span> · <span class="legend-sym c-bracket">대괄호</span> · <span class="legend-sym c-cnt">(숫자)</span> · <span class="legend-sym c-len">(아)</span>. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 재생할 수 있어요.</span>
     <span>피아노 음원: Salamander Grand Piano (Alexander Holm), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
   </div>
 </main>
@@ -296,7 +294,7 @@
     <div class="legend">
       <span><i class="dot melody"></i>멜로디</span>
       <span><i class="dot chroma"></i>쌍자음(스케일 밖의 음)</span>
-      <span id="legendChord" hidden><i class="dot chord"></i>ㅎ 받침 코드</span>
+      <span id="legendChord" hidden><i class="dot chord"></i>받침 코드</span>
       <span id="legendLoop" hidden><i class="dot loop"></i>무한 반복 구간</span>
       <span id="legendPar" hidden><i class="dot par"></i>병렬 트랙 [2 …]</span>
       <span id="legendRhythm"><i class="dot kick"></i>리듬(맨 아래 줄)</span>
@@ -317,16 +315,29 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const el = { text: $('text'), root: $('root'), scale: $('scale'), grid: $('grid'), timbre: $('timbre'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
+  const el = { text: $('text'), root: $('root'), scale: $('scale'), timbre: $('timbre'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
                vol: $('vol'), volOut: $('volOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
                view: $('view'), viewCard: $('viewCard'), dock: $('dock'), theme: $('themeToggle'), mirror: $('textMirror'),
                save: $('save'), load: $('load'), loadFile: $('loadFile'), colorToggle: $('colorToggle'), free: $('freeMode'), flashToggle: $('flashToggle'), perfToggle: $('perfToggle') };
 
   /* ───────────── 악기 ─────────────
    * 악기 = playNote(ctx, dest, note) 함수. 반환값은 정지할 때 호출할 stop() 함수.
-   *   note = { freq, t(시작 초), dur(초), vel(0~1), shape, glideFrom(Hz|null) }
+   *   note = { freq, t(시작 초), dur(초), vel(0~1), shape, glideFrom(Hz|null), vibrato(boolean) }
    * 음색 선택(#timbre)에 따라 instruments 에서 하나를 고른다.
    */
+  // 비브라토: 느린 LFO 로 detune(센트)을 흔든다. 음이 시작한 직후엔 잠잠하다가 서서히 깊어진다. 반환값은 LFO(정지·해제용)
+  const VIB_RATE = 5.5, VIB_CENTS = 28;
+  function vibrato(ctx, detune, t, sounding) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = VIB_RATE;
+    depth.gain.setValueAtTime(0, t);
+    depth.gain.linearRampToValueAtTime(VIB_CENTS, t + Math.min(0.25, sounding * 0.6));
+    lfo.connect(depth); depth.connect(detune);
+    lfo.start(t); lfo.stop(t + sounding + 0.05);
+    lfo.onended = () => { lfo.disconnect(); depth.disconnect(); };
+    return lfo;
+  }
   function oscInstrument(type, gain) {          // gain: 파형마다 다른 배음 양에 맞춘 음량 보정
     return function (ctx, dest, n) {
       const osc = ctx.createOscillator();
@@ -354,11 +365,12 @@
         osc.frequency.setValueAtTime(n.freq, t);
       }
 
+      const lfo = n.vibrato ? vibrato(ctx, osc.detune, t, sounding) : null;
       osc.connect(g); g.connect(dest);
       osc.start(t);
       osc.stop(end + 0.02);
-      osc.onended = () => { osc.disconnect(); g.disconnect(); };
-      return () => { try { osc.stop(); } catch (e) {} };
+      osc.onended = () => { osc.disconnect(); g.disconnect(); if (lfo) lfo.disconnect(); };
+      return () => { try { osc.stop(); } catch (e) {} if (lfo) try { lfo.stop(); } catch (e) {} };
     };
   }
 
@@ -406,11 +418,12 @@
     } else {
       src.playbackRate.setValueAtTime(rate(n.freq), t);
     }
+    const lfo = n.vibrato ? vibrato(ctx, src.detune, t, sounding) : null;
     src.connect(g); g.connect(dest);
     src.start(t);
     src.stop(end + rel * 2);
-    src.onended = () => { src.disconnect(); g.disconnect(); };
-    return () => { try { src.stop(); } catch (e) {} };
+    src.onended = () => { src.disconnect(); g.disconnect(); if (lfo) lfo.disconnect(); };
+    return () => { try { src.stop(); } catch (e) {} if (lfo) try { lfo.stop(); } catch (e) {} };
   }
 
   const instruments = {
@@ -452,9 +465,9 @@
       o.onended = () => g.disconnect();
       return quit(o);
     },
-    kick(ctx, dest, t) {                            // 음높이가 빠르게 떨어지는 사인파
+    kick(ctx, dest, t, ev) {                        // 음높이가 빠르게 떨어지는 사인파
       const o = ctx.createOscillator();
-      const g = decayEnv(ctx, t, 0.75, 0.28);
+      const g = decayEnv(ctx, t, ev && ev.soft ? 0.35 : ev && ev.accent ? 0.85 : 0.75, 0.28);
       o.frequency.setValueAtTime(160, t);
       o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
       o.connect(g); g.connect(dest);
@@ -462,13 +475,13 @@
       o.onended = () => g.disconnect();
       return quit(o);
     },
-    snare(ctx, dest, t) {                           // 노이즈 + 짧은 톤
+    snare(ctx, dest, t, ev) {                           // 노이즈 + 짧은 톤
       const n = noiseSource(ctx, t, 0.18);
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
-      const gn = decayEnv(ctx, t, 0.32, 0.16);
+      const gn = decayEnv(ctx, t, ev && ev.soft ? 0.1 : ev && ev.accent ? 0.4 : 0.32, 0.16);
       n.connect(hp); hp.connect(gn); gn.connect(dest);
       const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 190;
-      const go = decayEnv(ctx, t, 0.25, 0.09);
+      const go = decayEnv(ctx, t, ev && ev.soft ? 0.08 : 0.25, 0.09);
       o.connect(go); go.connect(dest);
       o.start(t); o.stop(t + 0.1);
       n.onended = () => { hp.disconnect(); gn.disconnect(); };
@@ -478,9 +491,33 @@
     hat(ctx, dest, t, ev) {                         // 고음만 거른 짧은 노이즈
       const n = noiseSource(ctx, t, 0.06);
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
-      const g = decayEnv(ctx, t, ev.accent ? 0.14 : 0.08, 0.05);
+      const g = decayEnv(ctx, t, ev.accent ? 0.14 : ev.soft ? 0.045 : 0.08, 0.05);
       n.connect(hp); hp.connect(g); g.connect(dest);
       n.onended = () => { hp.disconnect(); g.disconnect(); };
+      return quit(n);
+    },
+    ohat(ctx, dest, t, ev) {                        // 열린 하이햇: 같은 고음 노이즈를 길게 울린다
+      const n = noiseSource(ctx, t, 0.3);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6000;
+      const g = decayEnv(ctx, t, ev.accent ? 0.16 : ev.soft ? 0.06 : 0.1, 0.24);
+      n.connect(hp); hp.connect(g); g.connect(dest);
+      n.onended = () => { hp.disconnect(); g.disconnect(); };
+      return quit(n);
+    },
+    clap(ctx, dest, t, ev) {                        // 클랩: 대역 통과 노이즈를 빠르게 세 번 끊어 친 뒤 꼬리를 남긴다
+      const n = noiseSource(ctx, t, 0.3);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.9;
+      const g = ctx.createGain();
+      const peak = ev.accent ? 0.45 : 0.34;
+      g.gain.setValueAtTime(0.0001, t);
+      for (const k of [0, 0.012, 0.024]) {
+        g.gain.linearRampToValueAtTime(peak, t + k + 0.002);
+        g.gain.exponentialRampToValueAtTime(peak * 0.2, t + k + 0.011);
+      }
+      g.gain.linearRampToValueAtTime(peak * 0.9, t + 0.038);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      n.connect(bp); bp.connect(g); g.connect(dest);
+      n.onended = () => { bp.disconnect(); g.disconnect(); };
       return quit(n);
     },
   };
@@ -489,7 +526,7 @@
   HM.NOTE_NAMES.forEach((name, i) => el.root.add(new Option(name, i)));
   Object.entries(HM.SCALES).forEach(([key, s]) => el.scale.add(new Option(s.name, key)));
 
-  const options = () => ({ scale: el.scale.value, rootPc: Number(el.root.value), grid: Number(el.grid.value) });
+  const options = () => ({ scale: el.scale.value, rootPc: Number(el.root.value) });
 
   /* ───────────── 화면 ───────────── */
   let compiled = null;        // { slots, totalBeats }
@@ -508,6 +545,13 @@
 
   function tooltip(slot) {
     const it = slot.item;
+    if (it.kind === 'chord') {                    // 으+코드 받침: 멜로디(탑노트) 없이 코드만
+      const bits = [it.jamo, `코드만 (멜로디 음 없음): ${slot.chord.degree}도 ${slot.chord.name} (${slot.chord.midis.map(HM.noteName).join(' ')})`];
+      if (slot.chord.octave) bits.push(`코드 옥타브 ${slot.chord.octave > 0 ? '+' : '−'}${Math.abs(slot.chord.octave)}`);
+      const lb = slot.fixedBeats != null ? slot.fixedBeats : it.beats;
+      bits.push(`${HM.durationInfo(lb).name} (${+lb.toFixed(3)}박${slot.fixedBeats != null ? ', 따옴표 안이라 고정' : ''})`);
+      return bits.join(' · ');
+    }
     if (it.kind !== 'syl') return '';
     const bits = [it.jamo];
     if (slot.trackId != null) bits.push(`트랙 ${slot.trackId}`);
@@ -526,26 +570,27 @@
     bits.push(`${dur.name} (${+base.toFixed(3)}박)`);
     if (slot.fixedBeats != null) bits.push(`따옴표 안: 길이 ${+slot.fixedBeats.toFixed(3)}박으로 고정 (글자 본래 길이 ${+it.beats.toFixed(3)}박)`);
     if (slot.quoteOct || slot.quoteSemi) bits.push(`따옴표 안: ${pitchChangeLabel(slot.quoteOct, slot.quoteSemi)} 적용`);
-    if (slot.stretch) bits.push(`~ : ${+slot.stretch.toFixed(3)}박 더 이어짐 (${el.grid.selectedOptions[0].textContent} 단위 그리드에 맞춤, 총 ${+slot.beats.toFixed(3)}박)`);
-    else if (slot.beats !== base) bits.push(`받침으로 ${+slot.beats.toFixed(3)}박까지 늘어남`);
-    if (it.mods) bits.push(`붙은 글자 ${it.mods.map((m) => `${m.ch}(받침 ${m.final})`).join(' ')}: ㅇ 초성이라 새 음 없이 받침 효과를 더함`);
-    if (slot.tieBeats) bits.push(`ㅇ 이음: ${+slot.tieBeats.toFixed(3)}박 더 이어짐 (소리는 총 ${+(slot.sustainEnd).toFixed(3)}박)`);
+    else if (Math.abs(slot.beats - base) > 1e-6) bits.push(`${+slot.beats.toFixed(3)}박까지 늘어남`);
+    if (it.finalOff) bits.push('받침 효과 무시 (바로 뒤의 - )');
+    if (it.mods) bits.push(`붙은 글자 ${it.mods.map((m) => `${m.ch}(받침 ${m.final})`).join(' ')}: 으+받침이라 새 음 없이 받침 효과를 더함`);
+    if (slot.tieBeats) bits.push(`연음: ${+slot.tieBeats.toFixed(3)}박 더 이어짐 (소리는 총 ${+(slot.sustainEnd).toFixed(3)}박)`);
     if (it.finalOct) bits.push(`받침: 옥타브 ${it.finalOct > 0 ? '+' : '−'}${Math.abs(it.finalOct)}`);
-    if (it.finalSemi) bits.push(`받침: 반음 ${it.finalSemi > 0 ? '+' : '−'}${Math.abs(it.finalSemi)}`);
+    if (it.finalSemi) bits.push(`받침: ${it.finalSemi > 0 ? '샵(♯)' : '플랫(♭)'} (반음 ${it.finalSemi > 0 ? '+' : '−'}${Math.abs(it.finalSemi)})`);
     if (it.staccato) bits.push(slot.notes.some((n) => n.fixed && n.dur < slot.beats - 1e-6)
-      ? `받침 ㅅ: 스타카토 (0.25박만 울리고 ${+(slot.beats - slot.notes.find((n) => n.fixed).dur).toFixed(3)}박은 쉼)`
-      : '받침 ㅅ: 스타카토 (글자가 0.25박이라 길이 변화 없음)');
-    if (it.half) bits.push(`받침 ㅆ: 길이 절반 (${+(slot.beats - (slot.stretch || 0)).toFixed(3)}박)`);
-    if (it.unfolded) bits.push('받침 ㅇ: 접지 않은 원래 음');
-    if (slot.chord) bits.push(`받침 ㅎ: 코드 ${slot.chord.name} (${slot.chord.midis.map(HM.noteName).join(' ')})`);
-    if (it.grace) bits.push('꾸밈음');
+      ? `받침 스타카토: 0.25박만 울리고 ${+(slot.beats - slot.notes.find((n) => n.fixed).dur).toFixed(3)}박은 쉼`
+      : '받침 스타카토 (글자가 0.25박이라 길이 변화 없음)');
+    if (it.vibrato) bits.push('받침: 비브라토');
+    if (it.legato) bits.push(slot.legatoFrom != null ? `받침 레가토: 앞 음 ${HM.noteName(slot.legatoFrom)} 에서 미끄러져 들어옴` : '받침 레가토 (바로 앞에 이어진 음이 없어 변화 없음)');
+    if (slot.grace) bits.push(`받침 꾸밈음: ${HM.noteName(slot.grace.fromMidi)}(${slot.grace.semis === 1 ? '반음' : '온음'} 아래)을 ${+slot.grace.beats.toFixed(3)}박 치고 본음으로 (글자 길이는 그대로)`);
+    if (it.half) bits.push(`길이 절반 (${+slot.beats.toFixed(3)}박)`);
+    if (it.unfolded) bits.push('접지 않은 원래 음');
+    if (slot.chord) bits.push(`받침 코드 ${slot.chord.degree}도: ${slot.chord.name} (${slot.chord.midis.map(HM.noteName).join(' ')})${slot.chord.octave ? ` · 코드 옥타브 ${slot.chord.octave > 0 ? '+' : '−'}${Math.abs(slot.chord.octave)}` : ''}`);
+    if (slot.modulate) bits.push(`받침 전조: 이 글자 다음부터 ${HM.NOTE_NAMES[slot.modulate.to]} 가 으뜸음`);
     if (it.slide) bits.push('슬라이드');
     if (it.tense) bits.push('쌍자음: 악센트');
     if (it.soft) bits.push('여리게');
     if (it.accent) bits.push('강세(!)');
     if (it.raised) bits.push('한 칸 올림(?)');
-    const fk = { stop: '스타카토', nasalN: '늘어지며 감쇠', nasalM: '페이드아웃', nasalNG: '오래 울림', liquid: '트릴' }[it.finalKind];
-    if (fk) bits.push('받침: ' + fk);
     return bits.join(' · ');
   }
 
@@ -566,8 +611,8 @@
 
   /* 입력창 표시: textarea 는 글자 일부에만 색을 칠할 수 없으므로, 입력창 글자는 투명하게 두고(커서만 보임)
    * 그 뒤에 같은 글자를 깐 층(미러)이 실제로 보이는 글자를 그린다. 미러에서 parse 가 알려 준 위치마다 모양을 입힌다:
-   *   ㅇ 글자를 붙여 받침 효과를 더한 글자 묶음(앞 글자 + 붙은 ㅇ 글자들) → 노란 밑줄 (mark)
-   *   ㅎ 초성 글자(쉼)                                                      → 흐리게 (.dim)
+   *   으+받침 글자를 붙여 받침 효과를 더한 글자 묶음(앞 글자 + 붙은 으+받침 글자들) → 노란 밑줄 (mark)
+   *   받침 쉼표(ㅎ) 글자                                                          → 흐리게 (.dim)
    *   따옴표·중괄호·대괄호 트랙(구간 기호)                                    → 종류별 색 글자 (.sym + .c-quote/.c-brace/.c-bracket/.c-cnt/.c-len) */
   let noteEls = new Map();                                // 입력창 미러의 소리 나는 글자 항목 → 요소 (연주 깜빡임용)
   function updateMirror(items) {
@@ -575,13 +620,16 @@
     const leaves = [];                                   // 입힐 구간 { a(시작), b(끝), cls, item? } — items 가 글 순서라 이미 정렬돼 있고 서로 겹치지 않는다
     const groups = [];                                   // 노란 밑줄로 묶을 구간 { a, b } (leaves 의 경계와 맞아떨어진다)
     for (const it of items) {
-      if (it.kind === 'syl' || it.kind === 'tie') {
-        if (it.kind === 'syl' && it.mods) {
-          const lastMod = it.mods[it.mods.length - 1];
-          groups.push({ a: it.at, b: lastMod.at + lastMod.ch.length });
+      if (it.kind === 'syl' || it.kind === 'chord' || it.kind === 'tie') {
+        if ((it.kind === 'syl' || it.kind === 'chord') && (it.mods || it.ties)) {   // 으+받침(효과를 더함)이나 연음(ㅁ 받침)이 바로 붙은 글자: 함께 노란 밑줄
+          let end = it.at + it.ch.length;
+          for (const m of [...(it.mods || []), ...(it.ties || [])]) end = Math.max(end, m.at + m.ch.length);
+          groups.push({ a: it.at, b: end });
         }
         leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'n', item: it });    // 소리 나는 글자: 연주할 때 깜빡일 수 있다
-      } else if (it.hRest) {
+      } else if (it.kind === 'comment') {
+        leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'cmt' });
+      } else if (it.noteRest) {
         leaves.push({ a: it.at, b: it.at + it.ch.length, cls: 'dim' });
       } else if (it.kind === 'mark' || it.kind === 'len' || it.kind === 'cnt') {
         // 구간 기호: 종류마다 다른 글자색 (따옴표 · 중괄호 · 대괄호 · (숫자) · (모음))
@@ -721,27 +769,32 @@
           b.textContent = it.ch;
           const s = document.createElement('small');
           if (it.kind === 'tie') {
-            // ㅇ 이음: 새 음 없이 앞 음을 이어 늘인다 (효과만 더하는 ㅡ 글자는 길이 0)
+            // 연음(ㅁ 받침) 또는 으+받침: 새 음 없이 앞 음을 이어 늘이거나 효과만 더한다 (효과만 더하는 글자는 길이 0)
             node.classList.add('tie');
             const tb = slot && slot.fixedBeats != null ? slot.fixedBeats : it.beats;
             s.textContent = it.effectOnly ? '효과만' : `‿ ${HM.durationInfo(tb).abbr}`;
             const parts = [it.jamo];
-            if (it.effectOnly) parts.push('ㅡ 이음: 길이 변화 없이 받침 효과만 앞 음에 더함');
+            if (it.effectOnly) parts.push('으+받침: 길이 변화 없이 받침 효과만 앞 음에 더함');
             else {
-              parts.push(slot && slot.tieRest ? `이을 음이 없어 ${+tb.toFixed(3)}박 쉼` : `앞 음을 ${+tb.toFixed(3)}박 이어 늘임${slot && slot.fixedBeats != null ? ' (따옴표 안: 한 칸 분량)' : ''}`);
+              parts.push(slot && slot.tieRest ? `이을 음이 없어 ${+tb.toFixed(3)}박 쉼` : `연음: 앞 음을 ${+tb.toFixed(3)}박 이어 늘임${slot && slot.fixedBeats != null ? ' (따옴표 안: 한 칸 분량)' : ''}`);
               if (it.withEffect) parts.push('받침 효과를 앞 음에 더함');
             }
             node.title = parts.join(' · ');
+          } else if (it.kind === 'chord' && slot) {
+            // 으+코드 받침: 멜로디 음 없이 코드 이름만 (초록색)
+            node.classList.add('chord-only');
+            s.textContent = `${slot.chord.name} · ${HM.durationInfo(slot.fixedBeats != null ? slot.fixedBeats : it.beats).abbr}`;
+            node.title = tooltip(slot);
           } else if (it.kind === 'syl' && slot) {
             s.textContent = `${pitchLabel(it)} · ${HM.noteName(slot.midi)} · ${HM.durationInfo((slot.fixedBeats != null ? slot.fixedBeats : it.beats) / (it.half ? 2 : 1)).abbr}`;
             node.title = tooltip(slot);
             if (it.black != null) node.classList.add('chroma');
-            if (slot.stretch) node.classList.add('stretched');
           } else {
             s.textContent = '·';
-            if (it.hRest) {
+            if (it.bar) node.title = slot && slot.beats > 0 ? `~ : 다음 마디 첫 박까지 ${+slot.beats.toFixed(3)}박 쉼` : '~ : 이미 마디 처음이라 쉼 없음';
+            if (it.noteRest) {
               const rb = slot && slot.fixedBeats != null ? slot.fixedBeats : it.beats;
-              node.title = `${it.jamo} · ㅎ 초성: 소리 없이 쉼 · ${HM.durationInfo(rb).name} 길이 (${+rb.toFixed(3)}박${slot && slot.fixedBeats != null ? ', 따옴표 안이라 고정' : ''})`;
+              node.title = `${it.jamo} · 받침 쉼표: 소리 없이 쉼 (초성 무시) · ${HM.durationInfo(rb).name} 길이 (${+rb.toFixed(3)}박${slot && slot.fixedBeats != null ? ', 따옴표 안이라 고정' : ''})`;
             }
           }
           node.append(b, s);
@@ -781,7 +834,7 @@
       melody: v('--accent-rgb'), chroma: v('--chroma-rgb'), bass: v('--bass-rgb'), chord: v('--chord-rgb'), loop: v('--loop-rgb'), par: v('--par-rgb'),
       row: v('--roll-row'), tonic: v('--roll-tonic'), grid: v('--roll-grid'), barLine: v('--roll-bar'),
       label: v('--roll-label'), laneBg: v('--roll-lane-bg'), active: v('--roll-active'),
-      drum: { hat: v('--hat'), snare: v('--snare'), kick: v('--kick'), click: v('--click') },
+      drum: { hat: v('--hat'), ohat: v('--hat'), snare: v('--snare'), clap: v('--snare'), kick: v('--kick'), click: v('--click') },
     };
   }
   TH = readTheme();
@@ -882,12 +935,12 @@
     if (laneOn) {
       bg.fillStyle = TH.laneBg;
       bg.fillRect(0, laneTop, W, LANE_H);
-      const rows = { hat: 0, snare: 1, kick: 2, click: 1 };
+      const rows = { hat: 0, ohat: 0, snare: 1, clap: 1, kick: 2, click: 1 };
       const rh = LANE_H / 3;
       for (const ev of rhy.events) {
         const row = rows[ev.type];
         bg.fillStyle = TH.drum[ev.type];
-        bg.globalAlpha = ev.type === 'hat' && !ev.accent ? 0.55 : 1;
+        bg.globalAlpha = ev.soft ? 0.4 : (ev.type === 'hat' || ev.type === 'ohat') && !ev.accent ? 0.55 : 1;
         if (ev.type === 'click') bg.fillRect(ev.beat * ppb, laneTop + 6, Math.max(2, ppb * 0.1), LANE_H - 12);
         else bg.fillRect(ev.beat * ppb, laneTop + row * rh + 2, Math.max(2, ppb * 0.12), rh - 4);
       }
@@ -900,8 +953,9 @@
       if (((midi % 12) + 12) % 12 === opt.rootPc) gg.fillText(HM.noteName(midi), GUTTER_W - 6, TOP_PAD + (hi - midi) * rowH + rowH / 2);
     }
     if (laneOn) {
-      const labels = el.rhythm.value === 'drums8' ? ['HH', 'SD', 'BD'] : ['♩'];
-      const rh = el.rhythm.value === 'drums8' ? LANE_H / 3 : LANE_H;
+      const drums = el.rhythm.value !== 'metronome';
+      const labels = drums ? ['HH', 'SD', 'BD'] : ['♩'];
+      const rh = drums ? LANE_H / 3 : LANE_H;
       labels.forEach((t, i) => gg.fillText(t, GUTTER_W - 6, laneTop + i * rh + rh / 2));
     }
     gg.strokeStyle = TH.grid; gg.beginPath(); gg.moveTo(GUTTER_W - 0.5, 0); gg.lineTo(GUTTER_W - 0.5, H); gg.stroke();
@@ -1053,7 +1107,7 @@
         scheduled.push({ until: t + dur + 1, stop: instrument(ctx, dest, {
           freq: midiToHz(n.midi),
           glideFrom: n.slideFrom != null ? midiToHz(n.slideFrom) : null,
-          t, dur, vel: n.vel, shape: n.shape,
+          t, dur, vel: n.vel, shape: n.shape, vibrato: !!n.vibrato,
         }) });
       }
     };
@@ -1178,7 +1232,7 @@
   });
   el.timbre.addEventListener('change', () => { if (el.timbre.value === 'piano') { ensureAudio(); loadPiano().catch(() => {}); } });
   el.text.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); play(); } });
-  [el.text, el.root, el.scale, el.grid, el.timbre, el.rhythm].forEach((c) =>
+  [el.text, el.root, el.scale, el.timbre, el.rhythm].forEach((c) =>
     c.addEventListener('input', () => { stopPlayback(); render(); }));
   // 자유 모드: 켜면 접는 음 없이 7음을 그대로 연주. 규칙 패널의 초성 표도 모드에 맞게 바꿔 보인다
   const applyFreeMode = () => {
@@ -1197,10 +1251,10 @@
   paintRange(el.bpm); paintRange(el.vol);
 
   /* ───────────── 악보 저장 / 불러오기 ─────────────
-   * 악보 = 입력한 글 + 연주 설정(음색·키·스케일·리듬·~ 정렬·템포). 음 자체는 저장하지 않고 글에서 그때그때 만든다.
+   * 악보 = 입력한 글 + 연주 설정(음색·키·스케일·리듬·템포). 음 자체는 저장하지 않고 글에서 그때그때 만든다.
    * 볼륨은 듣는 쪽 취향이라 저장하지 않는다. 파일은 UTF-8 JSON:
    *   { "format": "geulgarak-score", "version": 1, "savedAt": "…", "text": "…",
-   *     "settings": { "timbre", "root", "scale", "rhythm", "grid", "bpm", "free" } } */
+   *     "settings": { "timbre", "root", "scale", "rhythm", "bpm", "free" } } */
   const SCORE_FORMAT = 'geulgarak-score', SCORE_VERSION = 1, MAX_SCORE_BYTES = 1000000;
   const selectHas = (sel, v) => [...sel.options].some((o) => o.value === String(v));
 
@@ -1210,13 +1264,16 @@
       text: el.text.value,
       settings: {
         timbre: el.timbre.value, root: Number(el.root.value), scale: el.scale.value,
-        rhythm: el.rhythm.value, grid: Number(el.grid.value), bpm: Number(el.bpm.value), free: el.free.checked,
+        rhythm: el.rhythm.value, bpm: Number(el.bpm.value), free: el.free.checked,
       },
     };
-    const head = el.text.value.replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 12);      // 파일 이름: 글의 앞부분 (파일 이름에 못 쓰는 글자는 뺀다)
+    // 파일 이름: 가락글_[글의 첫 줄] — 첫 줄이 20자보다 길거나 줄바꿈이 없으면 앞 20자까지만. # (주석 기호)와 파일 이름에 못 쓰는 글자는 뺀다.
+    // 맨 앞의 빈 줄은 건너뛰고 처음으로 글이 있는 줄을 쓴다. 쓸 글이 없으면 '악보'.
+    const firstLine = el.text.value.split(/\r?\n/).map((l) => l.replace(/[#\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()).find((l) => l) || '';
+    const head = Array.from(firstLine).slice(0, 20).join('').replace(/[. ]+$/, '');      // 글자 단위로 자른다 (이모지 등이 반으로 잘리지 않게)
     const url = URL.createObjectURL(new Blob([JSON.stringify(score, null, 2) + '\n'], { type: 'application/json' }));
     const a = document.createElement('a');
-    a.href = url; a.download = `글가락_${head || '악보'}.json`;
+    a.href = url; a.download = `가락글_${head || '악보'}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -1227,7 +1284,7 @@
     const s = data.settings && typeof data.settings === 'object' ? data.settings : {};
     const setSel = (sel, v) => { if (v != null && selectHas(sel, v)) sel.value = String(v); };
     setSel(el.timbre, s.timbre); setSel(el.root, s.root); setSel(el.scale, s.scale);
-    setSel(el.rhythm, s.rhythm); setSel(el.grid, s.grid);
+    setSel(el.rhythm, s.rhythm);
     if (typeof s.free === 'boolean') { el.free.checked = s.free; applyFreeMode(); }
     if (s.bpm != null && Number.isFinite(Number(s.bpm))) {
       el.bpm.value = Math.min(Number(el.bpm.max), Math.max(Number(el.bpm.min), Math.round(Number(s.bpm))));
@@ -1245,7 +1302,7 @@
       if (file.size > MAX_SCORE_BYTES) throw new Error('파일이 너무 큽니다 (1MB 이하만 불러올 수 있어요).');
       let data;
       try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('JSON 형식이 올바르지 않습니다.'); }
-      if (!data || typeof data !== 'object' || data.format !== SCORE_FORMAT) throw new Error('글가락 악보 파일이 아닙니다.');
+      if (!data || typeof data !== 'object' || data.format !== SCORE_FORMAT) throw new Error('가락글 악보 파일이 아닙니다.');
       if (typeof data.version !== 'number' || data.version > SCORE_VERSION) throw new Error('이 앱보다 새로운 버전의 악보 파일이라 불러올 수 없습니다.');
       if (typeof data.text !== 'string') throw new Error('악보의 글(text)이 없습니다.');
       applyScore(data);
@@ -1286,16 +1343,16 @@
 
   // 왼쪽 규칙 패널의 모음 표는 mapping.js 의 규칙에서 자동으로 만든다 (규칙과 표가 어긋나지 않게)
   (function buildVowelTable() {
-    // 구역: y 반모음이면 점음표, w 반모음이면 셋잇단음표, 나머지는 기본 길이
+    // 구역: mapping.js 의 MEDIAL_RULES[v].kind (음표 / 점음표 / 그 밖)
     const sections = [
-      { title: '기본 길이', test: (p) => !p.y && !p.w },
-      { title: '점음표 (y 반모음)', test: (p) => p.y },
-      { title: '셋잇단음표 (w 반모음)', test: (p) => p.w },
+      { title: '음표', kind: 'note' },
+      { title: '점음표', kind: 'dotted' },
+      { title: '그 밖의 모음', kind: 'other' },
     ];
     const tbody = document.querySelector('#vowelTable tbody');
     sections.forEach((sec) => {
       const groups = new Map();
-      HM.MEDIALS.filter((v) => sec.test(HM.VOWEL_PARTS[v])).forEach((v) => {
+      HM.MEDIALS.filter((v) => HM.MEDIAL_RULES[v].kind === sec.kind).forEach((v) => {
         const b = HM.MEDIAL_RULES[v].beats, key = b.toFixed(4);
         if (!groups.has(key)) groups.set(key, { beats: b, vowels: [] });
         groups.get(key).vowels.push(v);
@@ -1315,7 +1372,37 @@
     });
   })();
 
-  // 글자 색 강조 켜기/끄기: 끄면 ㅎ 초성(흐림)·구간 기호(노랑)가 모두 기본 글자색으로 보인다. 선택은 기억해 둔다.
+  /* 코드 도움말: 캐럿 바로 앞 글자의 받침이 ㄹ 이거나 ㄹ 계열 겹받침(코드 받침)이면, 입력창 우하단에 작은 표를 띄운다.
+   *   위: 단계(로마 숫자) · 가운데: 지금 키·스케일의 다이어토닉 코드 7개 · 아래: 그 코드를 치는 받침.  방금 쓴 글자의 코드 칸은 강조한다.
+   * 표는 입력을 가로막지 않는다(pointer-events 없음). 포커스가 입력창을 벗어나거나 다른 글자 옆으로 가면 사라진다. */
+  const chordHint = $('chordHint');
+  const chordLetters = [];                                   // 코드 N도를 치는 받침 (N-1 번째)
+  Object.entries(HM.FINAL_FX).forEach(([f, fx]) => { if (fx.chord) chordLetters[fx.chord - 1] = f; });
+  let chordHintSig = '';
+  function updateChordHint() {
+    const ta = el.text;
+    let cur = -1;                                            // 강조할 칸 (0~6), 코드 받침이 아니면 -1
+    let show = false;
+    if (document.activeElement === ta && ta.selectionStart === ta.selectionEnd && ta.selectionStart > 0) {
+      const d = HM.decompose(ta.value[ta.selectionStart - 1]);
+      if (d && d.final && (d.final === 'ㄹ' || chordLetters.includes(d.final))) { show = true; cur = chordLetters.indexOf(d.final); }
+    }
+    chordHint.hidden = !show;
+    if (!show) return;
+    const sig = el.scale.value + '|' + el.root.value;
+    if (sig !== chordHintSig) {                              // 키·스케일이 바뀐 뒤 처음 보일 때만 표를 다시 만든다
+      chordHintSig = sig;
+      const ch = HM.diatonicChords(el.scale.value, Number(el.root.value));
+      const row = (cls, cells) => `<tr class="${cls}">${cells.map((c, i) => `<td data-i="${i}">${c}</td>`).join('')}</tr>`;
+      chordHint.innerHTML = '<table><tbody>' + row('roman', ch.map((c) => c.roman)) + row('name', ch.map((c) => c.name))
+        + row('fin', ch.map((c, i) => chordLetters[i] || '')) + '</tbody></table>';
+    }
+    chordHint.querySelectorAll('td').forEach((td) => td.classList.toggle('cur', Number(td.dataset.i) === cur));
+  }
+  ['input', 'focus', 'blur', 'keyup', 'click'].forEach((ev) => el.text.addEventListener(ev, updateChordHint));
+  document.addEventListener('selectionchange', updateChordHint);
+
+  // 글자 색 강조 켜기/끄기: 끄면 받침 쉼표(흐림)·구간 기호(노랑)가 모두 기본 글자색으로 보인다. 선택은 기억해 둔다.
   const COLOR_KEY = 'textColors';
   const applyColorToggle = () => el.mirror.parentElement.classList.toggle('plain', !el.colorToggle.checked);
   try { if (localStorage.getItem(COLOR_KEY) === 'off') el.colorToggle.checked = false; } catch (e) {}
@@ -1372,7 +1459,7 @@
     perf.list = []; perf.beats = []; perf.rests = []; perf.restAt = -2;
     compiled.slots.forEach((s, i) => {
       if (!chipEls[i]) return;
-      if (s.item.hRest) perf.rests.push({ beat: s.startBeat, len: s.endBeat - s.startBeat, ch: s.item.ch });   // ㅎ 초성 쉼: 글자 목록에는 넣지 않고, 지나갈 때 위로 떠오르는 연출만
+      if (s.item.noteRest) perf.rests.push({ beat: s.startBeat, len: s.endBeat - s.startBeat, ch: s.item.ch });   // 받침 쉼표(ㅎ): 글자 목록에는 넣지 않고, 지나갈 때 위로 떠오르는 연출만
       else { perf.list.push(i); perf.beats.push(s.startBeat); }
     });
     perfShow(-1, true);
@@ -1399,7 +1486,7 @@
     perf.now.textContent = it.ch;
     perf.now.classList.toggle('idle', k < 0);
     perf.now.classList.toggle('rest', it.kind === 'rest');
-    perf.sub.textContent = k < 0 ? '' : it.kind === 'syl' && slot.midi != null ? HM.noteName(slot.midi) : it.kind === 'tie' ? '이음' : it.kind === 'rest' ? '쉼' : '';
+    perf.sub.textContent = k < 0 ? '' : it.kind === 'syl' && slot.midi != null ? HM.noteName(slot.midi) : it.kind === 'chord' ? slot.chord.name : it.kind === 'tie' ? '이음' : it.kind === 'rest' ? '쉼' : '';
     perf.now.parentElement.querySelectorAll('.perf-float').forEach((f) => f.remove());   // 다음 글자로 넘어가면 떠 있던 쉼 글자는 바로 없앤다
     if (k >= 0) {                              // 새 글자가 울릴 때마다 반짝 (애니메이션을 처음부터 다시 시작)
       perf.now.classList.remove('hit'); void perf.now.offsetWidth; perf.now.classList.add('hit');
@@ -1413,7 +1500,7 @@
       while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (B[mid] <= beat + 1e-6) lo = mid; else hi = mid - 1; }
       perfShow(lo, lapChanged);
     }
-    // ㅎ 쉼이 막 시작했으면 그 글자가 현재 글자 위로 작게 떠올랐다 사라진다 (현재 글자는 그대로)
+    // 쉼표(ㅎ 받침)가 막 시작했으면 그 글자가 현재 글자 위로 작게 떠올랐다 사라진다 (현재 글자는 그대로)
     const R = perf.rests;
     if (R.length) {
       let r = -1;
@@ -1450,12 +1537,12 @@
     }
   });
 
-  /* 헤더 설정(음색·키·스케일·리듬·~ 정렬·자유 모드·템포·볼륨)은 새로 고쳐도 유지한다: 바꿀 때마다 localStorage 에 저장하고,
+  /* 헤더 설정(음색·키·스케일·리듬·자유 모드·템포·볼륨)은 새로 고쳐도 유지한다: 바꿀 때마다 localStorage 에 저장하고,
    * 시작할 때 읽어 온다. 저장된 값이 이 앱에 없는 값이면 그 항목만 기본값으로 둔다. (악보 파일의 settings 와는 별개) */
   const HEADER_KEY = 'headerSettings';
   const saveHeader = () => {
     const v = {
-      timbre: el.timbre.value, root: el.root.value, scale: el.scale.value, rhythm: el.rhythm.value, grid: el.grid.value,
+      timbre: el.timbre.value, root: el.root.value, scale: el.scale.value, rhythm: el.rhythm.value,
       free: el.free.checked, bpm: el.bpm.value, vol: el.vol.value,
     };
     try { localStorage.setItem(HEADER_KEY, JSON.stringify(v)); } catch (e) {}
@@ -1464,7 +1551,7 @@
     let v = null;
     try { v = JSON.parse(localStorage.getItem(HEADER_KEY) || 'null'); } catch (e) {}
     if (!v || typeof v !== 'object') return;
-    for (const k of ['timbre', 'root', 'scale', 'rhythm', 'grid']) if (v[k] != null && selectHas(el[k], v[k])) el[k].value = String(v[k]);
+    for (const k of ['timbre', 'root', 'scale', 'rhythm']) if (v[k] != null && selectHas(el[k], v[k])) el[k].value = String(v[k]);
     if (typeof v.free === 'boolean') el.free.checked = v.free;
     const num = (x, sl) => (Number.isFinite(Number(x)) ? Math.min(Number(sl.max), Math.max(Number(sl.min), Math.round(Number(x)))) : null);
     const b = num(v.bpm, el.bpm), vo = num(v.vol, el.vol);
@@ -1474,7 +1561,7 @@
     paintRange(el.bpm); paintRange(el.vol);
     applyFreeMode();
   })();
-  [el.timbre, el.root, el.scale, el.rhythm, el.grid, el.bpm, el.vol].forEach((c) => c.addEventListener('input', saveHeader));
+  [el.timbre, el.root, el.scale, el.rhythm, el.bpm, el.vol].forEach((c) => c.addEventListener('input', saveHeader));
   el.free.addEventListener('change', saveHeader);
   window.addEventListener('resize', syncMirror);
   let resizeRaf = 0;

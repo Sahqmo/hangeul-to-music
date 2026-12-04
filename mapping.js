@@ -1,5 +1,5 @@
 /*
- * 글가락 변환 규칙 (DOM / 오디오 없음, 순수 로직)
+ * 가락글 변환 규칙 (DOM / 오디오 없음, 순수 로직)
  *
  *   parse(text, {free})          글자를 "음절 항목" 목록으로 분해
  *   schedule(items, options)     항목을 실제 음(MIDI)과 박자 위치로 변환
@@ -15,38 +15,34 @@
   const FINALS   = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 
   /* ───────────── RULES: 초성 → 음 높이 ─────────────
-   * 기본 음은 장조의 5음(펜타토닉): 1·2·3·5·6도 = ㄱ ㄴ ㄷ ㅁ ㅂ  (C Major 에서 도 레 미 솔 라).
-   * 4도·7도(파·시)는 반음·삼전음 충돌을 만드는 음이라 길게 울리지 않고, 그 음을 짧게 스친 뒤
-   * 이웃 음으로 해소되는 "꾸밈음"으로만 쓴다 (ORNAMENT_DEGREES 참고).
+   * ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ = 도 레 미 파 솔 라 시 (1~7도), 그 한 옥타브 위가 ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ (같은 순서로 도′ 레′ 미′ 파′ 솔′ 라′ 시′).
+   * 간단 모드에서는 4도·7도(파·시)가 길게 울리지 않고 이웃 음으로 접힌다 (ORNAMENT_DEGREES 참고): ㄹ→솔, ㅅ→위의 도, ㅋ→솔′, ㅎ→위의 도′.
+   * 쌍자음 ㄲ ㄸ ㅃ ㅆ ㅉ 는 자유 모드에서 "스케일 밖의 음" 5개이고(옥타브 이동 없음), 간단 모드에서는 ㄱ ㄷ ㅂ ㅅ ㅈ 와 같은 음을 악센트로 친다.
    *
    * deg : 스케일 도수(1~7)
-   * tie : 새 음 없이 앞의 음을 이 글자의 모음 길이만큼 이어 늘임 (ㅇ). 따옴표 안에서는 한 칸 분량. 붙여 쓰기는 hasFinalEffect 참고
-   *       도수가 ORNAMENT_DEGREES(4·7도)이면 그 음을 스친 뒤 한 도수 위로 해소된다   ㄹ: 4→5  ㅅ: 7→(위의)1
-   * resolve : 해소 방향을 직접 정함 (-1 = 한 도수 아래).  ㅈ ㅊ: 7→6
-   * oct : +1 이면 한 옥타브 위 (격음)
+   * oct : +1 이면 한 옥타브 위
+   * resolve : 접는 방향을 직접 정함 (-1 = 한 도수 아래). 지금 쓰는 초성은 없음
    * black : 쌍자음 → "스케일 밖의 음" 5개 중 몇 번째(0~4)인지. C Major 에서는 검은 건반
    *         ㄲ=C#  ㄸ=D#  ㅃ=F#  ㅆ=G#  ㅉ=A#   (blackOffsets() 참고)
+   * alias : (쌍자음) 간단 모드에서 대신 따르는 초성
    * tense : 쌍자음 → 악센트(더 세게). 길이는 일반 글자와 같다 (TENSE_STACCATO 참고)
    * soft : 여리게 (지금 쓰는 초성은 없음)
-   * rest : 소리를 내지 않고 모음 길이만큼 쉼 (ㅎ). 받침의 옥타브·코드 효과도 없다
+   * (이음·쉼은 이제 초성이 아니라 종성의 효과다: FINAL_FX 의 tie · rest)
    */
   const INIT_RULES = {
-    'ㄱ': { deg: 1 }, 'ㅋ': { deg: 1, oct: 1 },
-    'ㄴ': { deg: 2 },
-    'ㄷ': { deg: 3 }, 'ㅌ': { deg: 3, oct: 1 },
-    'ㄹ': { deg: 4 },
-    'ㅁ': { deg: 5 },
-    'ㅂ': { deg: 6 }, 'ㅍ': { deg: 6, oct: 1 },
-    'ㅅ': { deg: 7 },
-    'ㅈ': { deg: 7, resolve: -1 }, 'ㅊ': { deg: 7, oct: 1, resolve: -1 },
-    'ㄲ': { black: 0, tense: true }, 'ㄸ': { black: 1, tense: true }, 'ㅃ': { black: 2, tense: true },
-    'ㅆ': { black: 3, tense: true }, 'ㅉ': { black: 4, tense: true },
-    'ㅇ': { tie: true },
-    'ㅎ': { rest: true },
+    'ㄱ': { deg: 1 }, 'ㄴ': { deg: 2 }, 'ㄷ': { deg: 3 }, 'ㄹ': { deg: 4 }, 'ㅁ': { deg: 5 }, 'ㅂ': { deg: 6 }, 'ㅅ': { deg: 7 },
+    'ㅇ': { deg: 1, oct: 1 }, 'ㅈ': { deg: 2, oct: 1 }, 'ㅊ': { deg: 3, oct: 1 }, 'ㅋ': { deg: 4, oct: 1 },
+    'ㅌ': { deg: 5, oct: 1 }, 'ㅍ': { deg: 6, oct: 1 }, 'ㅎ': { deg: 7, oct: 1 },
+    'ㄲ': { black: 0, tense: true, alias: 'ㄱ' }, 'ㄸ': { black: 1, tense: true, alias: 'ㄷ' }, 'ㅃ': { black: 2, tense: true, alias: 'ㅂ' },
+    'ㅆ': { black: 3, tense: true, alias: 'ㅅ' }, 'ㅉ': { black: 4, tense: true, alias: 'ㅈ' },
   };
   // 쌍자음을 스타카토(소리 나는 길이를 절반으로)로도 연주할지 여부. 지금은 꺼 둠 — 칸 길이는 모음이 정하고,
   // 쌍자음은 같은 길이로 악센트만 준다. true 로 바꾸면 다시 스타카토가 붙는다.
   const TENSE_STACCATO = false;
+  /* 불러올 수 있는(적용되는) 초성. 여기에 없는 초성의 글자는 입력해도 읽히지 않고 무시된다
+   * (소리·길이·쉼이 모두 없음, 영문·기호처럼 건너뜀). 지금은 열아홉 초성 전부를 쓴다.
+   * 일부를 잠시 꺼 두고 싶으면 이 목록에서 빼면 된다. */
+  const ENABLED_INITIALS = new Set(INITIALS);
   const TENSE = ['ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ'];   // 가나다 순서 = 낮은 음 → 높은 음
 
   /* 꾸밈음(4도·7도의 해소): 도수는 0부터 센 번호의 7로 나눈 나머지 (3 = 4도, 6 = 7도).
@@ -59,7 +55,7 @@
   const ORN_FRACTION = 1 / 3, ORN_MAX_BEATS = 0.25, ORN_MIN_BEATS = 0.5, ORN_VEL = 0.6;
   const mod7 = (i) => ((i % 7) + 7) % 7;
   // 도수(0부터)로 음을 정한다: { deg: 울리는 음, gdeg: 먼저 스치는 음 | null }
-  // free(자유 모드) 이면 접지 않는다: 4도·7도도 그 도수 그대로 울리고 resolve(ㅈ·ㅊ 의 접는 방향)도 무시한다
+  // free(자유 모드) 이면 접지 않는다: 4도·7도도 그 도수 그대로 울리고 resolve(접는 방향을 직접 정한 경우)도 무시한다
   function degreePitch(idx, resolve, free) {
     if (free) return { deg: idx, gdeg: null };
     if (resolve) return { deg: idx + resolve, gdeg: idx };
@@ -75,24 +71,21 @@
   }
 
   /* ───────────── RULES: 중성 → 음표 길이 ─────────────
-   * 모음 = 핵모음(ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ) + 변형.  길이(박) = 기본값 × 변형 배율
+   * 길이를 받은 모음은 아래 열 개뿐이고, 나머지 모음은 모두 8분음표다.
    *
-   *   핵모음 기본값 : 입이 벌어질수록 길다 (BASE_BEATS)
-   *   tail (ㅣ로 끝남) : ×2     한 단계 긴 음표      ㅐ ㅔ ㅚ ㅟ ㅢ
-   *   y   (ㅣ로 시작)  : ×1.5   점음표 + 꾸밈음      ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ
-   *   w   (ㅗ/ㅜ 시작) : ×2 ×2/3  한 단계 긴 음표의 셋잇단음표 + 슬라이드 ㅘ ㅝ ㅙ ㅞ  (핵모음은 시작 모음 ㅗ/ㅜ)
-   *                      예) ㅜ = 16분 → ㅝ = 8분 셋잇단,  ㅗ = 8분 → ㅘ = 4분 셋잇단
-   *   slide : ㅚ ㅟ ㅢ 도 슬라이드
+   *   음표  : ㅣ = 16분 · ㅏ = 8분 · ㅓ = 4분 · ㅗ = 2분 · ㅜ = 온음표 (NOTE_VOWEL)
+   *   점음표 : y 반모음이 붙은 ㅑ ㅕ ㅛ ㅠ = 위 핵모음(ㅏ ㅓ ㅗ ㅜ)의 점음표 (×1.5)  ㅑ = 점8분 · ㅕ = 점4분 · ㅛ = 점2분 · ㅠ = 점온음표
+   *           ㅣ 에는 y 가 붙은 모음이 없어서 점16분음표는 ㅢ 가 예외로 맡는다 (DOTTED_16_VOWEL)
+   *   그 밖 : ㅡ ㅐ ㅔ ㅚ ㅟ ㅒ ㅖ ㅘ ㅝ ㅙ ㅞ = 8분음표 (OTHER_BEATS)
+   *   셋잇단음표는 지금 쓰지 않는다 (durationInfo 가 이름을 붙일 줄은 안다).
    *
    * 박 단위: 0.25 = 16분음표, 0.5 = 8분, 1 = 4분, 2 = 2분, 4 = 온음표
    */
-  const BASE_BEATS = { 'ㅣ': 0.25, 'ㅜ': 0.25, 'ㅡ': 0.5, 'ㅗ': 0.5, 'ㅓ': 1, 'ㅏ': 2 };
-  const DOT = 1.5, TRIPLET = 2 / 3, TAIL = 2;
-  const W_UP = 2;   // w 반모음은 한 단계 긴 음표(×2)로 올린 뒤 셋잇단(×2/3)으로 만든다
-  // 모든 모음 길이에 곱하는 값. 1 = BASE_BEATS 그대로 (ㅏ = 2박). 한때 0.5 로 줄여 썼다가(ㅏ = 1박) 한 단계 다시 늘렸다.
-  // 가장 긴 모음 ㅐ 는 4박(온음표)이다.
-  const VOWEL_SCALE = 1;
-  // 모음 없이 길이를 정해야 하는 음(영문·숫자, ㅋㅋ 같은 자모 단독)의 길이. 모음 길이와 같은 한 단계 늘려 8분 → 4분.
+  const NOTE_VOWEL = { 'ㅣ': 0.25, 'ㅏ': 0.5, 'ㅓ': 1, 'ㅗ': 2, 'ㅜ': 4 };
+  const DOT = 1.5, TRIPLET = 2 / 3;
+  const DOTTED_16_VOWEL = 'ㅢ';
+  const OTHER_BEATS = 0.5;
+  // 모음 없이 길이를 정해야 하는 음(영문·숫자, ㅋㅋ 같은 자모 단독)의 길이: 4분.
   const PLAIN_BEATS = 1;
   const VOWEL_PARTS = {
     'ㅏ': { core: 'ㅏ' }, 'ㅓ': { core: 'ㅓ' }, 'ㅗ': { core: 'ㅗ' },
@@ -108,14 +101,14 @@
   };
   // 모음에 꾸밈음(y 계열) / 슬라이드(w 계열, ㅚ ㅟ ㅢ)를 함께 붙일지 여부. 지금은 꺼 둠 (true 로 바꾸면 다시 켜짐)
   const VOWEL_ORNAMENTS = false;
-  // 결과: { beats, grace(꾸밈음), slide(슬라이드) }
+  // 결과: { beats, kind('note' 음표 | 'dotted' 점음표 | 'other' 그 밖), grace(꾸밈음), slide(슬라이드) }
   const MEDIAL_RULES = {};
   for (const [v, p] of Object.entries(VOWEL_PARTS)) {
-    MEDIAL_RULES[v] = {
-      beats: VOWEL_SCALE * BASE_BEATS[p.core] * (p.y ? DOT : 1) * (p.w ? W_UP * TRIPLET : 1) * (p.tail ? TAIL : 1),
-      grace: VOWEL_ORNAMENTS && !!p.y,
-      slide: VOWEL_ORNAMENTS && !!p.slide,
-    };
+    let beats = OTHER_BEATS, kind = 'other';
+    if (NOTE_VOWEL[v] != null) { beats = NOTE_VOWEL[v]; kind = 'note'; }
+    else if (v === DOTTED_16_VOWEL) { beats = NOTE_VOWEL['ㅣ'] * DOT; kind = 'dotted'; }
+    else if (p.y && !p.tail) { beats = NOTE_VOWEL[p.core] * DOT; kind = 'dotted'; }
+    MEDIAL_RULES[v] = { beats, kind, grace: VOWEL_ORNAMENTS && !!p.y, slide: VOWEL_ORNAMENTS && !!p.slide };
   }
 
   /* 박 수 → 음표 이름 / 약어 ("8." = 점8분음표, "4³" = 4분 셋잇단음표) */
@@ -132,77 +125,66 @@
   }
 
   /* ───────────── RULES: 종성(받침) ─────────────
-   * 먼저 소리 나는 대로 7대표음으로 바꾼 뒤 연주 방식을 정한다.
+   * 받침 글자 그대로 본다 (소리 나는 대로의 대표음으로 묶지 않는다). 한 글자에는 효과가 하나이고, 아래 표에 없는 받침은 효과가 없다.
+   *
+   * 효과 이름
+   *   oct: n      옥타브를 n 만큼 옮김 (초성의 옥타브와 합산)
+   *   semi: n     반음 n 만큼 올림(+) / 내림(−). 스케일 밖의 음이 된다
+   *   staccato    소리 나는 길이를 STACCATO_BEATS 로 줄이고 글자의 남은 길이는 쉼
+   *   vibrato     비브라토
+   *   legato      바로 앞의 음에서 이 음으로 미끄러져 들어온다 (바로 앞이 음일 때만) (지금 배정 없음)
+   *   grace: n    이 음의 n 반음 아래 꾸밈음. 글자 길이 안의 머리 부분(GRACE_BEATS, 글자가 짧으면 절반)에서 치므로 길이는 늘지 않는다
+   *   chord: N    스케일(조성)의 N도 위에 쌓은 다이어토닉 3화음을 멜로디 한 옥타브 아래에서 같은 길이로 함께 연주.
+   *               "으" + 코드 받침(읅 읆 …)이면 멜로디 음 없이 코드만 친다(kind 'chord'). 코드 옥타브는 바로 뒤에 붙인 으+옥타브 받침(윽 읔 읃 읕)이 옮긴다
+   *   modulate    전조: 이 글자의 음이 이 글자 다음부터 으뜸음이 된다 (스케일 종류는 그대로, 이 글자 자신은 옛 조로 연주)
+   *   rest        글자가 쉼표가 된다: 초성을 무시하고 모음 길이만큼 쉰다
+   *   tie         연음: 초성을 무시하고 앞 음을 모음 길이만큼 이어 늘인다
+   *   half        길이 절반 (지금 배정 없음)
+   *   unfold      접지 않은 원래 음 — ㄹ ㅅ 처럼 4도·7도가 접히는 글자만 (지금 배정 없음)
    */
-  const FINAL_REP = {
-    'ㄱ':'ㄱ','ㄲ':'ㄱ','ㅋ':'ㄱ','ㄳ':'ㄱ','ㄺ':'ㄱ',
-    'ㄴ':'ㄴ','ㄵ':'ㄴ','ㄶ':'ㄴ',
-    'ㄷ':'ㄷ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅌ':'ㄷ','ㅎ':'ㄷ',
-    'ㄹ':'ㄹ','ㄼ':'ㄹ','ㄽ':'ㄹ','ㄾ':'ㄹ','ㅀ':'ㄹ',
-    'ㅁ':'ㅁ','ㄻ':'ㅁ',
-    'ㅂ':'ㅂ','ㅍ':'ㅂ','ㅄ':'ㅂ','ㄿ':'ㅂ',
-    'ㅇ':'ㅇ',
+  const FINAL_FX = {
+    'ㄱ': { oct: 1 }, 'ㅋ': { oct: 2 }, 'ㄷ': { oct: -1 }, 'ㅌ': { oct: -2 },
+    'ㅍ': { semi: 1 }, 'ㅂ': { semi: -1 },
+    'ㅅ': { staccato: true }, 'ㄹ': { vibrato: true },
+    'ㅈ': { grace: 1 }, 'ㅊ': { grace: 2 },
+    'ㅎ': { rest: true }, 'ㅁ': { tie: true },
+    'ㄺ': { chord: 1 }, 'ㄻ': { chord: 2 }, 'ㄼ': { chord: 3 }, 'ㄽ': { chord: 4 }, 'ㄾ': { chord: 5 }, 'ㄿ': { chord: 6 }, 'ㅀ': { chord: 7 },
+    'ㄳ': { modulate: true },
   };
-  // 종성(받침)이 연주에 영향을 줄지 여부. 지금은 꺼 둠 (길이는 모음이, 높이는 초성이 전부 정함)
-  // true 로 바꾸면 아래 FINAL_KIND 의 연주 방식(스타카토·늘어짐·트릴)이 다시 적용된다.
-  const FINAL_EFFECTS = false;
-
-  /* 종성(받침) → 옥타브 이동. 소리 나는 대로의 대표음이 아니라 받침 글자 그대로 본다.
-   * (ㄳ ㄺ 같은 겹받침과 아래에 없는 받침은 영향 없음) 초성의 옥타브(격음 +1)와는 더해진다. */
-  const FINAL_OCTAVE = { 'ㄱ': 1, 'ㄷ': -1, 'ㅋ': 2, 'ㅌ': -2 };
-
-  /* 종성(받침) → 반음 이동: 현재 음정에서 반음 단위로 올리거나 내린다 (스케일 밖의 음이 된다). 받침 글자 그대로 본다.
-   * ㅂ = 반음 1개 올림, ㅈ = 반음 1개 내림, ㅍ = 반음 2개 올림, ㅊ = 반음 2개 내림. 옥타브 이동과는 따로 더해진다. */
-  const FINAL_SEMITONE = { 'ㅂ': 1, 'ㅈ': -1, 'ㅍ': 2, 'ㅊ': -2 };
-
-  /* ㅅ 받침 → 스타카토: 소리 나는 길이를 STACCATO_BEATS 로 강제하고, 글자의 남은 길이는 쉼. (글자가 더 짧으면 그대로)
-   * ㅇ 받침 → 접지 않은 원래 음: ㄹ ㅅ ㅈ ㅊ 처럼 4도·7도가 이웃 음으로 접히는 글자(와 영문·숫자의 4도·7도)가
-   *   접히지 않고 원래 음(파·시)으로 울린다. 접히지 않는 글자(1·2·3·5·6도, 쌍자음)는 효과 없음. ㅇ 초성 글자는 자기 받침이 아니라 앞 음에 붙여 쓰기로 효과를 더한다.
-   * 둘 다 받침 글자 그대로 본다(ㅆ ㅄ 같은 다른 받침은 해당 없음). */
-  const FINAL_STACCATO = 'ㅅ', STACCATO_BEATS = 0.25;
-  const FINAL_UNFOLD = 'ㅇ';
-  /* ㅆ 받침 → 길이 절반: 이 글자의 길이(모음 길이, 따옴표 안에서는 고정된 길이)를 절반으로 줄인다. 줄어든 만큼 시간도 짧아진다(스타카토와 달리 쉼이 남지 않음).
-   * 받침 글자 그대로 본다(ㅅ ㅄ 같은 다른 받침은 해당 없음). 붙여 쓰기로 더해도 한 번만 적용된다. */
-  const FINAL_HALF = 'ㅆ';
-
-  /* ㅇ 초성 글자 = 앞의 음을 이어 늘이는 글자(이음). 새 음은 없고, 앞 음이 이 글자의 모음 길이만큼 더 이어진다(따옴표 안에서는 한 칸 분량).
-   * 붙여 쓰기: 소리 나는 글자 바로 뒤에 띄어 쓰지 않고 붙인 ㅇ 글자에 효과가 있는 받침(옥타브 ㄱ ㄷ ㅋ ㅌ, 반음 ㅂ ㅈ ㅍ ㅊ, 스타카토 ㅅ, 원래 음 ㅇ, 코드 ㅎ)이 있으면
-   * 그 받침의 효과를 앞 글자의 음에 더한다. 예) 갘앗 = ㅋ(+2옥타브) 과 ㅅ(스타카토)를 한 음에 함께, 그리고 ㅏ 길이만큼 이어짐.
-   *   - 모음이 ㅡ 이면(갘읏) 길이는 늘리지 않고 효과만 더한다. 다른 모음(갘옷, 갘앗)은 효과를 더하면서 그 모음 길이만큼 이어진다.
-   *   - 효과는 더해진다: 옥타브·반음은 합산, 나머지는 켜짐. 이어서 ㅇ 글자를 더 붙여도 같은 앞 글자에 더해진다.
-   *   - 공백·기호가 끼거나, 받침이 없거나 효과 없는 받침이면 효과 없이 이어 늘이기만 한다. ㅇ 글자 자신의 받침은 길이에 영향이 없다. */
-  const EFFECT_ONLY_MEDIAL = 'ㅡ';
-  const hasFinalEffect = (f) => !!(FINAL_OCTAVE[f] || FINAL_SEMITONE[f] || f === FINAL_STACCATO || f === FINAL_HALF || f === FINAL_UNFOLD || f === FINAL_CHORD);
-  function addFinalEffect(it, fin, ch, at) {   // at: 입력 글에서 이 ㅇ 글자의 위치(UTF-16 단위) — 입력창에서 강조 표시할 때 쓴다
-    const o = FINAL_OCTAVE[fin] || 0;
-    if (o) { it.oct += o; it.finalOct += o; }
-    const s = FINAL_SEMITONE[fin] || 0;
-    if (s) { it.shift = (it.shift || 0) + s; it.finalSemi += s; }
-    if (fin === FINAL_STACCATO) it.staccato = true;
-    if (fin === FINAL_HALF) it.half = true;
-    if (fin === FINAL_CHORD) it.chord = true;
-    if (fin === FINAL_UNFOLD && it.gdeg != null) { it.deg = it.gdeg; it.gdeg = null; it.unfolded = true; }   // 접히는 글자만
-    (it.mods = it.mods || []).push({ ch, final: fin, at });
-  }
-
-  /* ㅎ 받침 → 코드: 이 글자의 음을 근음으로 한 3화음을 한 옥타브 아래에서 같은 길이로 함께 연주.
-   * 스케일 안의 음이면 다이어토닉 3화음(스케일에서 한 칸씩 건너뛴 근음·3음·5음),
-   * 스케일 밖의 음(쌍자음)이면 근음 위에 장3화음을 쌓는다. 받침 글자 그대로 본다(ㄶ ㅀ 같은 겹받침은 해당 없음). */
-  const FINAL_CHORD = 'ㅎ';
-  const CHORD_OCTAVE = -1;      // 멜로디보다 몇 옥타브 아래에서 연주할지
+  // 종성(받침) 기능 전체 스위치. false 이면 어떤 받침이 붙어도 연주가 달라지지 않는다.
+  const FINALS_ENABLED = true;
+  const STACCATO_BEATS = 0.25;
+  const CHORD_OCTAVE = -1;      // 코드를 멜로디보다 몇 옥타브 아래에서 연주할지
   const CHORD_VEL = 0.55;       // 화음의 각 음 세기 (멜로디보다 작게)
-  const FINAL_KIND = {            // 대표음 → 연주 방식
-    'ㄱ': 'stop', 'ㄷ': 'stop', 'ㅂ': 'stop',   // 막히는 소리 → 스타카토
-    'ㄴ': 'nasalN',                              // 울리는 소리 → 늘어지며 감쇠
-    'ㅁ': 'nasalM',                              //   ㅁ: 입을 닫듯 페이드아웃
-    'ㅇ': 'nasalNG',                             //   ㅇ: 오래 울림
-    'ㄹ': 'liquid',                              // 트릴
-  };
-  const BASS_DEG = { 'ㄱ':1, 'ㄴ':2, 'ㄷ':3, 'ㄹ':4, 'ㅁ':5, 'ㅂ':6, 'ㅇ':7 };  // 받침 베이스 레이어
+  const CHORD_ONLY_VEL = 0.7;   // 멜로디 없이 코드만 있는 글자(으+ㄺ…)의 각 음 세기
+
+  /* 붙여 쓰기: "으" 글자(ㅇ 초성 + ㅡ 중성)에 받침을 붙이면 새 음 없이, 소리 나는 글자 바로 뒤에 붙은 "으+받침" 이 그 받침의 효과를 앞 글자의 음에 더한다.
+   * 예) 가읔 = 가(도)에 ㄱ(+1옥타브)을 더함. 길이는 늘지 않는다(길이 0).
+   *   - 효과는 더해진다: 옥타브·반음은 합산, 나머지는 켜짐(꾸밈음·코드는 마지막 것이 우선). 이어서 으+받침을 더 붙여도 같은 앞 글자에 더해진다.
+   *   - 쉼표·연음처럼 글자 자신의 시간을 쓰는 받침과, 효과 없는 받침은 붙지 않는다(그냥 소리 나는 글자 "으"로 읽힌다).
+   *   - 사이에 공백·기호가 끼거나 앞이 소리 나는 글자가 아니면 붙지 않는다. */
+  const ATTACH_INITIAL = 'ㅇ', ATTACH_MEDIAL = 'ㅡ';
+  const attachable = (fx) => !!fx && !fx.rest && !fx.tie;
+  function applyFinalFx(it, fx) {
+    // 코드(으+ㄺ… 코드만 있는 글자, 또는 코드 받침 글자)에 붙은 옥타브 받침(윽 읔 읃 읕)은 코드의 옥타브를 옮긴다. 멜로디 음은 그대로.
+    // 코드만 있는 글자에는 옥타브 말고는 더할 것이 없다.
+    if (it.kind === 'chord') { if (fx.oct) it.chordOct += fx.oct; return; }
+    if (fx.oct && it.chordDeg) { it.chordOct += fx.oct; return; }
+    if (fx.oct) { it.oct += fx.oct; it.finalOct += fx.oct; }
+    if (fx.semi) { it.shift = (it.shift || 0) + fx.semi; it.finalSemi += fx.semi; }
+    if (fx.staccato) it.staccato = true;
+    if (fx.vibrato) it.vibrato = true;
+    if (fx.legato) it.legato = true;
+    if (fx.grace) it.graceSemi = fx.grace;
+    if (fx.chord) it.chordDeg = fx.chord;
+    if (fx.modulate) it.modulate = true;
+    if (fx.half) it.half = true;
+    if (fx.unfold && it.gdeg != null) { it.deg = it.gdeg; it.gdeg = null; it.unfolded = true; }   // 접히는 글자만
+  }
   /* ───────────── RULES: 쉼 · 구간 기호 ─────────────
-   * 띄어쓰기와 문장 부호(, . … ? !)는 쉼이 아니다(길이 없음). 쉼은 ㅎ 초성(모음 길이만큼)과 줄바꿈으로만 만든다.
+   * 띄어쓰기와 문장 부호(, . … ? !)는 쉼이 아니다(길이 없음). 쉼은 ~ (다음 마디 첫 박까지)로만 만든다. 줄바꿈은 화면에서 줄만 나눈다.
    */
-  const BAR_BEATS = 4;            // 4/4 박자의 한 마디. 줄바꿈은 다음 마디 첫 박까지 쉰다
+  const BAR_BEATS = 4;            // 4/4 박자의 한 마디. ~ 는 다음 마디 첫 박까지 쉰다
   const MAX_REPEAT = 99;          // 중괄호의 (N) 으로 정할 수 있는 최대 반복 횟수
   const MAX_UNROLLED = 20000;     // 반복을 겹겹이 써서 연주 순서가 지나치게 길어지는 것을 막는 한도(항목 수)
   const LEN_NATURAL_MEDIAL = 'ㅡ'; // 소괄호 글자의 중성이 이것이면 길이를 고정하지 않고 각 글자가 적힌 모음 길이 그대로 연주한다
@@ -210,7 +192,7 @@
    *   따옴표(큰·작은) : 구간 표시 — 안쪽에 소괄호로 감싼 ㅇ 초성 글자 (아) 를 쓰면, 그 다음부터 다음 (아) 가 나오기 전까지
    *                     모든 음표·쉼의 길이를 그 글자 모음의 길이로 고정한다. 중성이 ㅡ 이면 (으) 고정 없이 각 글자의 원래 모음 길이.
    *                     소괄호가 나오기 전(따옴표의 처음)도 원래 모음 길이다.
-   *                     그 글자의 받침이 ㄱ ㅋ ㄷ ㅌ(옥타브) ㅂ ㅍ ㅈ ㅊ(반음)이면 같은 구간의 모든 음에 그 음정 변화도 적용한다.
+   *                     그 글자의 받침이 ㄱ ㅋ ㄷ ㅌ(옥타브) ㅍ ㅂ(반음)이면 같은 구간의 모든 음에 그 음정 변화도 적용한다.
    *                     표시가 나올 때마다 길이와 음정 변화가 통째로 바뀐다 (받침 없는 (아) 는 음정 변화를 없앤다).
    *   중괄호 { }      : 반복 — 안쪽에 (숫자) 가 없으면 무한 반복: 정지할 때까지 안쪽을 되풀이 (} 뒤는 연주되지 않는다).
    *                     (N) 이 있으면 안쪽을 N 번 연주하고 다음으로 넘어간다. 중괄호를 겹쳐 쓸 수 있다:
@@ -229,10 +211,8 @@
     '｛': { group: 'br', side: 'open' }, '｝': { group: 'br', side: 'close' },
     ']': { group: 'tr', side: 'close' }, '］': { group: 'tr', side: 'close' },       // 트랙 블록의 끝 (여는 쪽은 [숫자 — parse 가 따로 읽는다)
   };
-  const ALIGN_EPS = 1e-6;          // ~ 정렬·줄바꿈에서 "그리드(마디) 위인가"를 판단할 때 허용하는 오차(박)
-  const NASAL_STRETCH = 1.5;      // 울리는 받침의 길이 배수
+  const ALIGN_EPS = 1e-6;          // ~ 에서 "마디 위인가"를 판단할 때 허용하는 오차(박)
   const GRACE_BEATS = 0.125;      // 꾸밈음 길이
-  const TRILL_STEP = 0.125;       // 트릴 한 번 길이
 
   /* ───────────── 스케일 ───────────── */
   const SCALES = {
@@ -264,12 +244,34 @@
   const noteName = (midi) => NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
 
   /* 3화음 이름 (근음 + 3음·5음 간격으로 판정): Cmaj, Emin, Bdim, Caug */
-  function chordName(midis) {
+  function chordQuality(midis) {
     const [r, t, f] = midis;
     const i3 = (((t - r) % 12) + 12) % 12, i5 = (((f - r) % 12) + 12) % 12;
-    const q = i3 === 4 && i5 === 7 ? 'maj' : i3 === 3 && i5 === 7 ? 'min' : i3 === 3 && i5 === 6 ? 'dim'
-            : i3 === 4 && i5 === 8 ? 'aug' : '(?)';      // 5음·6음 스케일에서는 일반 3화음이 아닐 수 있다
-    return NOTE_NAMES[((r % 12) + 12) % 12] + q;
+    return i3 === 4 && i5 === 7 ? 'maj' : i3 === 3 && i5 === 7 ? 'min' : i3 === 3 && i5 === 6 ? 'dim'
+         : i3 === 4 && i5 === 8 ? 'aug' : '(?)';      // 5음·6음 스케일에서는 일반 3화음이 아닐 수 있다
+  }
+  function chordName(midis) {
+    return NOTE_NAMES[((midis[0] % 12) + 12) % 12] + chordQuality(midis);
+  }
+
+  /* 선택한 키·스케일의 다이어토닉 3화음 7개 (종성 코드 N도가 치는 화음) — 입력창의 코드 도움말 표가 쓴다.
+   * 반환: [{ degree: N, roman: 'I' | 'iim' | 'viidim' …, name: 'C' | 'Dm' | 'Bdim' …, quality, midis }]
+   * roman: 장3화음은 대문자, 단3화음은 소문자+m, 감3화음은 소문자+dim, 증3화음은 대문자+aug (5·6음 스케일의 애매한 화음은 대문자+?) */
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  function diatonicChords(scaleKey, rootPc) {
+    const steps = SCALES[scaleKey].steps, n = steps.length;
+    const root = 60 + rootPc - (rootPc >= 7 ? 12 : 0);
+    const midiOf = (abs) => root + 12 * Math.floor(abs / n) + steps[((abs % n) + n) % n];
+    return ROMAN.map((rn, i) => {
+      const midis = [0, 2, 4].map((k) => midiOf(i + k));
+      const quality = chordQuality(midis);
+      const base = NOTE_NAMES[((midis[0] % 12) + 12) % 12];
+      const [roman, name] = {
+        maj: [rn, base], min: [rn.toLowerCase() + 'm', base + 'm'], dim: [rn.toLowerCase() + 'dim', base + 'dim'],
+        aug: [rn + 'aug', base + 'aug'],
+      }[quality] || [rn + '?', base + '?'];
+      return { degree: i + 1, roman, name, quality, midis };
+    });
   }
 
   /* ───────────── 분해 ───────────── */
@@ -299,69 +301,97 @@
     let skip = 0;                        // 소괄호 (아) 처럼 한 덩어리로 읽은 글자의 나머지 칸 수
     let chain = null;                    // 바로 앞 글자가 소리 나는 완성형 글자(또는 거기에 붙은 ㅇ 글자)이면 { item } — ㅇ 글자가 받침 효과를 더할 수 있는 대상
     let at = 0;                          // 지금 글자의 위치 (UTF-16 단위: 입력창 문자열의 위치와 같다)
+    let atLineStart = true;              // 지금 글자가 줄의 맨 앞인가 (# 주석 판단)
+    let commentAt = -1;                  // 주석이 시작한 위치 (-1 = 주석 중이 아님)
     for (const ch of str) {
       const pos = at; at += ch.length;
+      const lineStartHere = atLineStart;
+      atLineStart = ch === '\n' || (ch === '\r' && atLineStart);
+      /* 주석: 줄 맨 앞의 # 부터 그 줄 끝까지는 읽지 않는다 (소리·길이·쉼·기호 모두 없음). 줄바꿈은 그대로 읽는다. */
+      if (commentAt >= 0) {
+        if (ch !== '\n') continue;
+        items.push({ kind: 'comment', ch: str.slice(commentAt, pos), at: commentAt });
+        commentAt = -1;                  // 줄바꿈은 아래에서 보통대로 처리한다
+      } else if (ch === '#' && lineStartHere && skip === 0) {
+        commentAt = pos; chain = null;
+        continue;
+      }
       if (skip > 0) { skip--; continue; }
       if (ch === '\r') continue;
       const link = chain; chain = null;  // 글자가 바로 붙어 있어야 하므로, 사이에 다른 글자·기호가 끼면 끊긴다
-      const d = decompose(ch);
+      const d0 = decompose(ch);
+      const d = d0 && ENABLED_INITIALS.has(d0.initial) ? d0 : null;   // 꺼 둔 초성의 글자는 읽지 않는다 (ENABLED_INITIALS)
 
       if (d) {
         const complete = ch.charCodeAt(0) >= 0xAC00 && ch.charCodeAt(0) <= 0xD7A3;   // ㅠㅠ 같은 자모 단독은 제외
-        const ir = INIT_RULES[d.initial];
+        const ir0 = INIT_RULES[d.initial];
+        const ir = !free && ir0.alias ? { ...INIT_RULES[ir0.alias], tense: true } : ir0;   // 간단 모드의 쌍자음: 짝이 되는 평음의 음을 악센트로
         const vr = d.medial ? MEDIAL_RULES[d.medial] : { beats: PLAIN_BEATS };
-        const rep = d.final ? FINAL_REP[d.final] : '';
-        if (ir.rest) {                   // ㅎ 초성: 소리 없이 모음 길이만큼 쉰다 (직전 음 기억·받침 효과 모두 없음)
-          items.push({ kind: 'rest', ch, at: pos, beats: vr.beats, hRest: true, jamo: [d.initial, d.medial, d.final].filter(Boolean).join(' + ') });
+        // 글자 바로 뒤에 하이픈(-)이 붙어 있으면 그 글자의 받침 효과를 무시한다 (받침이 없는 글자처럼 읽는다. 하이픈 자체는 소리·길이가 없다)
+        const dashAfter = str[at] === '-';
+        let fx = FINALS_ENABLED && d.final && !dashAfter ? FINAL_FX[d.final] || null : null;       // 이 글자의 받침 효과
+        // 맨 첫 글자(앞에 소리 나는 글자·쉼·이음이 하나도 없음)의 연음(ㅁ 받침)은 이을 음이 없으므로 받침을 무시하고 보통 글자로 읽는다
+        if (fx && fx.tie && !items.some((i) => i.kind === 'syl' || i.kind === 'tie' || i.noteRest)) fx = null;
+        const jamo = [d.initial, d.medial, d.final].filter(Boolean).join(' + ');
+        // 으 + 코드 받침(ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ): 멜로디 음(탑노트) 없이 코드만 친다. 길이는 "으"의 모음 길이.
+        // 이 글자 바로 뒤에 으+옥타브 받침(윽 읔 읃 읕)을 붙이면 코드의 옥타브가 옮겨진다
+        if (complete && d.initial === ATTACH_INITIAL && d.medial === ATTACH_MEDIAL && fx && fx.chord) {
+          const item = { kind: 'chord', ch, at: pos, beats: vr.beats, chordDeg: fx.chord, chordOct: 0, jamo };
+          items.push(item);
+          chain = { item };
           continue;
         }
-        if (ir.tie) {                    // ㅇ 초성: 새 음 없이 앞의 음을 이 글자의 모음 길이만큼 이어 늘인다 (늘이는 일은 schedule() 이 한다)
-          const target = complete && link && hasFinalEffect(d.final) ? link.item : null;   // 붙여 쓰기: 바로 앞의 음에 받침 효과를 더한다
-          const effectOnly = !!target && d.medial === EFFECT_ONLY_MEDIAL;                  // ㅡ 는 길이 변화 없이 효과만
-          if (target) addFinalEffect(target, d.final, ch, pos);
-          items.push({ kind: 'tie', ch, at: pos, beats: effectOnly ? 0 : vr.beats, effectOnly, withEffect: !!target,
-                       jamo: [d.initial, d.medial, d.final].filter(Boolean).join(' + ') });
-          if (link) chain = link;        // 이어서 붙여 쓴 ㅇ 글자도 같은 앞 음에 더해진다
+        // 으 + 받침: 새 음 없이 앞 글자의 음에 받침 효과를 더한다 (길이 0)
+        if (complete && link && d.initial === ATTACH_INITIAL && d.medial === ATTACH_MEDIAL && attachable(fx)) {
+          applyFinalFx(link.item, fx);
+          (link.item.mods = link.item.mods || []).push({ ch, final: d.final, at: pos });
+          items.push({ kind: 'tie', ch, at: pos, beats: 0, effectOnly: true, withEffect: true, jamo });
+          chain = link;                  // 이어서 붙여 쓴 으+받침도 같은 앞 음에 더해진다
+          continue;
+        }
+        if (fx && fx.rest) {             // 쉼표: 초성을 무시하고 모음 길이만큼 쉰다 (직전 음 기억은 끊긴다)
+          items.push({ kind: 'rest', ch, at: pos, beats: vr.beats, noteRest: true, jamo });
+          continue;
+        }
+        if (fx && fx.tie) {              // 연음: 초성을 무시하고 앞의 음을 이 글자의 모음 길이만큼 이어 늘인다 (늘이는 일은 schedule() 이 한다)
+          items.push({ kind: 'tie', ch, at: pos, beats: vr.beats, effectOnly: false, withEffect: false, jamo });
+          if (link) {                    // 바로 붙어 있는 앞 글자에 이어 붙인다 (입력창에서 앞 글자와 함께 노란 밑줄). 이어지는 연음도 같은 앞 글자에 더해진다
+            (link.item.ties = link.item.ties || []).push({ ch, at: pos });
+            chain = link;
+          }
           continue;
         }
         let pitch;
         if (ir.black != null) pitch = { deg: 0, gdeg: null, oct: 0, black: ir.black, shift: 0 };              // 쌍자음: 스케일 밖의 음
         else pitch = { ...degreePitch(ir.deg - 1, ir.resolve, free), oct: ir.oct || 0, black: null, shift: 0 };
-        const finalOct = FINAL_OCTAVE[d.final] || 0;             // 받침이 옮기는 옥타브
-        const finalSemi = FINAL_SEMITONE[d.final] || 0;          // 받침이 옮기는 반음 (shift 에 더한다: 쌍자음의 반음 이동과 같은 값)
-        pitch = { ...pitch, oct: pitch.oct + finalOct, shift: (pitch.shift || 0) + finalSemi };
-        // ㅇ 받침: 접히는 글자(gdeg 가 있는 글자)는 접지 않은 원래 음(4도·7도)으로 울린다
-        const unfolded = d.final === FINAL_UNFOLD && pitch.gdeg != null;
-        if (unfolded) pitch = { ...pitch, deg: pitch.gdeg, gdeg: null };
         const item = {
-          kind: 'syl', ch, at: pos, deg: pitch.deg, gdeg: pitch.gdeg, oct: pitch.oct, black: pitch.black, shift: pitch.shift, finalOct, finalSemi,
-          unfolded, staccato: d.final === FINAL_STACCATO, half: d.final === FINAL_HALF,
-          chord: d.final === FINAL_CHORD,
-          beats: vr.beats, grace: !!vr.grace, slide: !!vr.slide,
-          tense: !!ir.tense, soft: !!ir.soft, accent: false,
-          finalKind: FINAL_EFFECTS && rep ? FINAL_KIND[rep] : null,
-          bassDeg: rep ? BASS_DEG[rep] : null,
-          jamo: [d.initial, d.medial, d.final].filter(Boolean).join(' + '),
+          kind: 'syl', ch, at: pos, deg: pitch.deg, gdeg: pitch.gdeg, oct: pitch.oct, black: pitch.black, shift: pitch.shift, finalOct: 0, finalSemi: 0,
+          unfolded: false, staccato: false, half: false, vibrato: false, legato: false, graceSemi: vr.grace ? 1 : 0, chordDeg: 0, chordOct: 0, modulate: false,
+          beats: vr.beats, slide: !!vr.slide,
+          tense: !!ir.tense, soft: !!ir.soft, accent: false, finalOff: dashAfter && !!d.final,
+          jamo,
         };
+        if (fx) applyFinalFx(item, fx);
         items.push(item);
         if (complete) chain = { item };
       } else if (ch === ' ') {
         rest(' ', 0);                    // 띄어쓰기: 쉼 없음 (화면의 글자 띠에서 간격만 띄운다)
       } else if (ch === '\n') {
-        rest('', 0, 'break');            // 줄바꿈: 길이는 schedule() 이 정한다 (다음 마디 첫 박까지)
+        rest('', 0, 'break');            // 줄바꿈: 화면에서 글자 띠의 줄만 나눈다. 박자에는 영향이 없다 (쉼은 ~ 가 만든다)
       } else if ((ch === '(' || ch === '（') && /^[(（][0-9]{1,2}[)）]/.test(str.substr(pos, 4))) {
         // (2) : 중괄호 안에서 그 구간을 반복할 횟수를 정하는 표시. 소리는 없다. 중괄호 밖에서는 아무 효과가 없다
         const m = /^[(（]([0-9]{1,2})[)）]/.exec(str.substr(pos, 4));
         items.push({ kind: 'cnt', ch: m[0], at: pos, count: Number(m[1]) });
         skip = m[0].length - 1;
-      } else if ((ch === '(' || ch === '（') && /^[(（][가-힣][)）]$/.test(str.substr(pos, 3)) && decompose(str[pos + 1]).initial === 'ㅇ') {
+      } else if ((ch === '(' || ch === '（') && /^[(（][가-힣][)）]$/.test(str.substr(pos, 3)) && ENABLED_INITIALS.has('ㅇ') && decompose(str[pos + 1]).initial === 'ㅇ') {
         // (아) : 따옴표 안에서 고정할 길이를 정하는 표시. ㅇ 초성 글자만 인정하고 그 글자의 모음 길이를 쓴다(ㅡ 는 고정 없음).
         // 소리는 없고, 따옴표 밖에서는 아무 효과가 없다. (ㅏ) 처럼 ㅇ 이 없는 것은 표시가 아니라 보통 글자로 읽는다
-        // 받침이 ㄱ ㅋ ㄷ ㅌ(옥타브) ㅂ ㅍ ㅈ ㅊ(반음)이면 따옴표 안의 모든 음에 그 음정 변화를 적용한다: (옥) = 8분 길이 + 1옥타브 위
+        // 받침이 ㄱ ㅋ ㄷ ㅌ(옥타브) ㅍ ㅂ(반음)이면 따옴표 안의 모든 음에 그 음정 변화를 적용한다: (옥) = 8분 길이 + 1옥타브 위
         const dd = decompose(str[pos + 1]);
+        const ddFx = FINALS_ENABLED && dd.final ? FINAL_FX[dd.final] || {} : {};
         items.push({ kind: 'len', ch: str.substr(pos, 3), at: pos, beats: MEDIAL_RULES[dd.medial].beats, medial: dd.medial, final: dd.final,
                      natural: dd.medial === LEN_NATURAL_MEDIAL,      // (으) : 길이 고정 없이 각 글자의 원래 길이
-                     octave: FINAL_OCTAVE[dd.final] || 0, semitone: FINAL_SEMITONE[dd.final] || 0 });
+                     octave: ddFx.oct || 0, semitone: ddFx.semi || 0 });
         skip = 2;
       } else if ((ch === '[' || ch === '［') && /^[0-9]$/.test(str[pos + 1] || '')) {
         // [1 … : 대괄호 바로 뒤의 첫 글자가 숫자이면 그 번호의 트랙 블록을 연다. 숫자는 번호로 쓰이고 음이 되지 않는다.
@@ -381,20 +411,21 @@
         const l = lastSyl();
         if (l) l.accent = true;
       } else if (ch === '~' || ch === '～' || ch === '〜') {
-        items.push({ kind: 'align', ch: '', beats: 0 });   // 화면에는 칩이 없고, schedule() 이 직전 음을 늘린다
+        items.push({ kind: 'rest', ch: '~', at: pos, beats: 0, bar: true });   // ~ : 다음 마디 첫 박까지 쉼 (길이는 schedule() 이 정한다)
       } else if (/[a-zA-Z]/.test(ch)) {
         const idx = (ch.toLowerCase().charCodeAt(0) - 97) % 7;
         const p = degreePitch(idx, 0, free);         // 4도·7도는 한글 글자와 같이 접힘 (자유 모드는 그대로)
         items.push({ kind: 'syl', ch, at: pos, deg: p.deg, gdeg: p.gdeg, oct: 0, beats: PLAIN_BEATS, grace: false, slide: false, tense: false,
-                     soft: false, accent: false, finalKind: null, bassDeg: null, jamo: '알파벳 → ' + (idx + 1) + '도' });
+                     soft: false, accent: false, jamo: '알파벳 → ' + (idx + 1) + '도' });
       } else if (/[0-9]/.test(ch)) {
         const idx = Number(ch) % 7;
         const p = degreePitch(idx, 0, free);
         items.push({ kind: 'syl', ch, at: pos, deg: p.deg, gdeg: p.gdeg, oct: 0, beats: PLAIN_BEATS, grace: false, slide: false, tense: false,
-                     soft: false, accent: false, finalKind: null, bassDeg: null, jamo: '숫자 → ' + (idx + 1) + '도' });
+                     soft: false, accent: false, jamo: '숫자 → ' + (idx + 1) + '도' });
       }
       // 그 외 문자(이모지, 기호 등)는 무시
     }
+    if (commentAt >= 0) items.push({ kind: 'comment', ch: str.slice(commentAt), at: commentAt });   // 글 끝까지 이어진 주석
     return items;
   }
 
@@ -418,6 +449,7 @@
     const cnts = [];              // (2) 표시: { item, used(어느 중괄호가 이미 횟수로 썼나) }
     const marks = new Map();
     for (const it of items) {
+      if (it.kind === 'comment') continue;       // 주석은 연주 순서에 넣지 않는다
       if (it.kind === 'len') { lens.push({ item: it, pos: seq.length, used: false }); continue; }
       if (it.kind === 'cnt') { cnts.push({ item: it, used: false }); continue; }
       if (it.kind !== 'mark') { seq.push({ item: it }); continue; }
@@ -471,7 +503,7 @@
         const take = (l) => { cur = l.item.natural ? null : l.item.beats; curOct = l.item.octave; curSemi = l.item.semitone; };
         const apply = (e) => {
           const k = e.item.kind;
-          if (!e.quoted && !e.loop && (k === 'syl' || k === 'tie' || e.item.hRest)) {   // 줄바꿈·~ 는 그대로. ㅇ 이음은 한 칸 분량. 안쪽 따옴표가 정한 값은 유지
+          if (!e.quoted && !e.loop && (k === 'syl' || k === 'chord' || k === 'tie' || e.item.noteRest)) {   // 줄바꿈·~ 는 그대로. ㅇ 이음은 한 칸 분량. 안쪽 따옴표가 정한 값은 유지
             e.quoted = true;
             if (cur != null) e.fix = cur;
             if (k === 'syl') { e.qOct = curOct; e.qSemi = curSemi; }    // 음정 변화는 소리 나는 글자에만
@@ -511,13 +543,14 @@
   }
 
   /* ───────────── 2단계: 항목 → 음 ─────────────
-   * options: { scale, rootPc (0=C … 11=B), bass (boolean, 받침 베이스 레이어 — 기본 꺼짐),
-   *            grid (~ 기호가 맞출 그리드 간격, 박 단위. 기본 1 = 4분음표) }
+   * options: { scale, rootPc (0=C … 11=B) }
    * 반환: { slots, parSlots, totalBeats, loop, marks }
    *   slots : 연주 순서대로. 따옴표 안의 음표·쉼에는 slot.fixedBeats(고정된 길이)가 붙는다.
    *   parSlots : 병렬 트랙의 slot 들 (slot.par = true, slot.trackId = 번호). 멜로디와 시간이 겹치며, 입력 순서대로 이어 담는다.
    *              트랙 묶음 안에서 번호가 가장 작은 트랙의 slot 은 slots 에 들어간다 (slot.trackId 만 붙음).
-   *   slot.notes[] = { off, dur, midi, vel, shape, slideFrom?, bass? }  (박 단위)
+   *   slot.notes[] = { off, dur, midi, vel, shape, slideFrom?, vibrato?, chord? }  (박 단위)
+   *   slot.grace : 종성 ㅈ ㅊ 의 꾸밈음 { fromMidi, beats, semis }.  slot.legatoFrom : 레가토로 미끄러져 들어온 앞 음.
+   *   slot.chord : 종성 코드 { name, midis, degree }.  slot.modulate : 전조 { from, to } (으뜸음의 음이름 번호 0~11)
    *   slot.ornament : 4도·7도 글자만. 꾸밈음을 치면 { fromMidi, beats }, 너무 짧아 생략했으면 { fromMidi, beats: 0, skipped: true },
    *                   접기(ORNAMENT_PLAY = false)이면 { fromMidi, beats: 0, folded: true }  (fromMidi = 접히기 전의 4도·7도 음)
    *   loop  : 무한 반복 구간 { startBeat, endBeat, fromSlot, toSlot, endItem } 또는 null.
@@ -525,11 +558,11 @@
    *   marks : 짝이 맞아 실제로 쓰인 반복 기호 item → { role, side }  (unroll() 참고)
    */
   function schedule(items, options) {
-    const o = Object.assign({ scale: 'major', rootPc: 0, bass: false, grid: 1 }, options);
-    if (!(o.grid > 0)) o.grid = 1;
+    const o = Object.assign({ scale: 'major', rootPc: 0 }, options);
     const steps = SCALES[o.scale].steps;
     const n = steps.length;
-    const rootMidi = 60 + o.rootPc - (o.rootPc >= 7 ? 12 : 0);
+    const rootOfPc = (pc) => 60 + pc - (pc >= 7 ? 12 : 0);
+    let rootMidi = rootOfPc(o.rootPc);     // 전조(ㄳ)를 만나면 바뀐다
     const blackOffs = blackOffsets(o.scale);
     // abs: 스케일 안에서의 절대 위치 (0 = 으뜸음, n = 한 옥타브 위 으뜸음)
     const midiOf = (abs) => {
@@ -557,16 +590,20 @@
      * 트랙 안의 무한 반복 { } 는 그 트랙만 되풀이한다: tctx.loop 에 구간을 기록하고 그 뒤는 배치하지 않는다. */
     const place = (entries, startT, slots, tctx) => {
     let t = startT;
-    let lineStart = startT;       // 지금 줄이 시작한 박 (빈 줄인지 판단)
+    let lineStart = startT;       // 마지막 ~ 가 끝난 박 (처음엔 시작 박): ~ 가 바로 겹쳤는지 판단
     for (const e of entries) {
       const it = e.item;
       if (e.group) {              // 트랙 묶음 [1 …] [2 …]: 모든 트랙을 같은 박에서 동시에 시작하고, 가장 긴 트랙이 끝나면 다음 글이 이어진다
         const from = t;
         let end = from;
+        const keyIn = rootMidi;       // 트랙마다 같은 조에서 시작한다 (전조는 그 트랙 안에서만). 묶음이 끝난 뒤에는 가장 늦게 끝난 트랙의 조를 잇는다
+        let keyOut = rootMidi;
         e.group.forEach(([id, list], gi) => {
           const tslots = [];
           const sub = { open: [], loop: null };
-          end = Math.max(end, place(list, from, tslots, sub));
+          rootMidi = keyIn;
+          const tEnd = place(list, from, tslots, sub);
+          if (tEnd > end) { end = tEnd; keyOut = rootMidi; }
           if (sub.loop) parLoops.push({ trackId: id, startBeat: sub.loop.startBeat, endBeat: sub.loop.endBeat, slots: tslots.slice(sub.loop.fromSlot, sub.loop.toSlot) });
           for (const s of tslots) {
             s.trackId = id;
@@ -574,6 +611,7 @@
             else { s.par = true; parSlots.push(s); }      // 나머지는 병렬 트랙
           }
         });
+        rootMidi = keyOut;
         t = end;
         continue;
       }
@@ -593,50 +631,23 @@
       }
       const slot = { item: it, startBeat: t, notes: [], midi: null };
 
-      /* ~ : 직전 항목을 "다음" 그리드 선까지 늘려서, 다음 글자가 그리드 위에서 시작하게 한다.
-       *  - 지금 그리드 위가 아니면 바로 다음 선까지, 이미 그리드 위(끝)이면 한 칸 더 늘어난다.
-       *    그래서 ~ 를 겹쳐 쓰면 한 칸씩 계속 늘어난다 (ㅏ(2박)~ → 3박, ㅏ~~ → 4박).
-       *  - 직전이 음(글자)이면 그 음(화음 포함)이 이어지고, 쉼이면 쉼이 길어진다. 맨 앞이면 무시.
-       *  - 셋잇단음표 등으로 생긴 부동소수점 오차는 ALIGN_EPS 로 흡수한다. */
-      if (it.kind === 'align') {
-        let prevSlot = null;                                  // 앞의 ~ 는 건너뛰고 실제 음/쉼을 찾는다
-        for (let i = slots.length - 1; i >= 0; i--) if (slots[i].item.kind !== 'align') { prevSlot = slots[i]; break; }
-        const target = (Math.floor(t / o.grid + ALIGN_EPS) + 1) * o.grid;
-        const extra = target - t;
-        if (prevSlot) {
-          if (prevSlot.item.kind === 'syl') {
-            sustain(prevSlot, extra);
-            prevSlot.stretch = (prevSlot.stretch || 0) + extra;
-          } else if (prevSlot.item.kind === 'tie' && prevSlot.base && prevSlot.base.item.kind === 'syl') {
-            sustain(prevSlot.base, extra);                    // ㅇ 이음 뒤의 ~ : 이어진 음이 더 길어진다
-            prevSlot.base.tieBeats = (prevSlot.base.tieBeats || 0) + extra;
-          }
-          prevSlot.beats += extra;
-          prevSlot.endBeat += extra;
-          t = target;
-        }
-        slot.beats = 0; slot.startBeat = slot.endBeat = t;
-        slots.push(slot);
-        continue;
-      }
-
-      /* ㅇ 초성 이음: 앞의 음을 이 글자의 모음 길이(따옴표 안에서는 한 칸 분량)만큼 더 울린다. 이 글자의 slot 은 그 시간을 차지한다.
+      /* 연음(종성 ㅁ): 앞의 음을 이 글자의 모음 길이(따옴표 안에서는 한 칸 분량)만큼 더 울린다. 이 글자의 slot 은 그 시간을 차지한다.
        *  - 앞 항목을 찾을 때 공백·~·다른 이음은 건너뛴다. 줄바꿈이나 맨 앞이어서 이을 음이 없으면 그만큼 쉼이 된다.
-       *  - 스타카토(ㅅ 받침) 음은 소리 길이가 그대로이고 쉼만 길어진다. ㅎ 쉼 뒤에서는 쉼이 길어진다.
-       *  - ㅡ 로 효과만 더한 글자(effectOnly)는 길이가 0 이다. */
+       *  - 스타카토(ㅅ 받침) 음은 소리 길이가 그대로이고 쉼만 길어진다. 쉼표(ㅎ 받침) 뒤에서는 쉼이 길어진다.
+       *  - 으+받침으로 효과만 더한 글자(effectOnly)는 길이가 0 이다. */
       if (it.kind === 'tie') {
         const len = it.effectOnly ? 0 : e.fix != null ? e.fix : it.beats;
         if (e.fix != null && !it.effectOnly) slot.fixedBeats = e.fix;
         let base = null;
         for (let i = slots.length - 1; i >= 0; i--) {
           const s = slots[i], k = s.item.kind;
-          if (k === 'align' || k === 'tie' || (k === 'rest' && s.item.ch === ' ')) continue;
-          if (k === 'syl' || s.item.hRest) base = s;
+          if (k === 'tie' || k === 'break' || (k === 'rest' && s.item.ch === ' ')) continue;
+          if (k === 'syl' || k === 'chord' || s.item.noteRest) base = s;
           break;
         }
         if (base) {
           slot.base = base;
-          if (base.item.kind === 'syl' && len > 0) { sustain(base, len); base.tieBeats = (base.tieBeats || 0) + len; }
+          if ((base.item.kind === 'syl' || base.item.kind === 'chord') && len > 0) { sustain(base, len); base.tieBeats = (base.tieBeats || 0) + len; }
         } else if (len > 0) slot.tieRest = true;
         slot.beats = len;
         t += len;
@@ -652,27 +663,27 @@
         const oct = it.oct + (e.qOct || 0), shift = (it.shift || 0) + (e.qSemi || 0);
         if (e.qOct || e.qSemi) { slot.quoteOct = e.qOct || 0; slot.quoteSemi = e.qSemi || 0; }
         const abs = it.deg + n * oct;
-        const semi = chroma ? 0 : shift;                             // 받침 ㅂ ㅈ ㅍ ㅊ 의 반음 이동 (쌍자음은 shift 가 아래 mainMidi 에 이미 들어 있다)
+        const semi = chroma ? 0 : shift;                             // 받침 ㅍ ㅂ 의 반음 이동 (쌍자음은 shift 가 아래 mainMidi 에 이미 들어 있다)
         const mainMidi = chroma ? rootMidi + blackOffs[it.black] + shift + 12 * oct : midiOf(abs) + semi;
         const belowMidi = chroma ? mainMidi - 1 : midiOf(abs - 1) + semi;   // 꾸밈음·슬라이드의 출발음
-        const aboveMidi = chroma ? mainMidi + 1 : midiOf(abs + 1) + semi;   // 트릴의 윗음
-        const fk = it.finalKind;
-        const nasal = fk && fk.startsWith('nasal');
-        let len = e.fix != null ? e.fix : it.beats * (nasal ? NASAL_STRETCH : 1);   // 따옴표 안: 길이 고정 (울리는 받침으로 늘어나지도 않는다)
+        let len = e.fix != null ? e.fix : it.beats;                                  // 따옴표 안: 길이 고정
         if (e.fix != null) slot.fixedBeats = e.fix;
-        if (it.half) len /= 2;                                                       // ㅆ 받침: 길이 절반
+        if (it.half) len /= 2;                                                       // 길이 절반 (지금 배정 없음)
 
         let vel = it.soft ? 0.45 : 0.8;
         if (it.tense || it.accent) vel = 1;
         if (it.accent && it.soft) vel = 0.8;
 
-        let shape = { nasalN: 'decay', nasalM: 'fade', nasalNG: 'ring' }[fk];
-        if (!shape) shape = (fk === 'stop' || (TENSE_STACCATO && it.tense)) ? 'staccato' : 'normal';
+        const shape = TENSE_STACCATO && it.tense ? 'staccato' : 'normal';
 
         let off = 0;
-        if (it.grace) {
-          slot.notes.push({ off: 0, dur: GRACE_BEATS, midi: belowMidi, vel: vel * 0.6, shape: 'normal' });
-          off = GRACE_BEATS;
+        if (it.graceSemi) {
+          // 꾸밈음: 이 음의 graceSemi 반음 아래를 글자 머리에서 짧게 치고 곧바로 본음으로 간다. 본음이 그만큼 짧아질 뿐 글자 길이는 그대로다.
+          const g = Math.min(GRACE_BEATS, len / 2);
+          const fromMidi = mainMidi - it.graceSemi;
+          slot.notes.push({ off: 0, dur: g, midi: fromMidi, vel: vel * 0.6, shape: 'grace', chroma });
+          off = g;
+          slot.grace = { fromMidi, beats: g, semis: it.graceSemi };
         } else if (!chroma && it.gdeg != null) {
           /* 4도·7도 꾸밈음: 그 음을 짧게 스친 뒤(글자 길이의 1/3, 최대 16분음표) 해소 음으로 넘어간다.
            * 스치는 음은 약하게 치고 빨리 끊는다(shape 'grace'). 너무 짧은 글자는 해소 음만 친다. */
@@ -689,39 +700,52 @@
           }
         }
         const mainDur = it.staccato ? Math.min(STACCATO_BEATS, len - off) : len - off;   // ㅅ 받침: 0.25박만 울리고 나머지는 쉼
-        const slideFrom = it.slide ? belowMidi : null;
 
-        if (fk === 'liquid') {
-          const first = mainDur * 0.5;
-          slot.notes.push({ off, dur: first, midi: mainMidi, vel, shape, slideFrom, chroma });
-          let pos = off + first, up = true;
-          while (pos < len - 1e-6) {
-            const d = Math.min(TRILL_STEP, len - pos);
-            slot.notes.push({ off: pos, dur: d, midi: up ? aboveMidi : mainMidi, vel: vel * 0.85, shape: 'normal', chroma });
-            pos += d; up = !up;
+        // 슬라이드: 모음(ㅚ ㅟ ㅢ ㅘ…)이면 한 칸 아래에서, 레가토(ㄴ 받침)이면 바로 앞 음에서 미끄러져 들어온다
+        let slideFrom = it.slide ? belowMidi : null;
+        if (it.legato) {
+          for (let i = slots.length - 1; i >= 0; i--) {              // 줄바꿈·띄어쓰기는 건너뛰고, 박자가 이어진 앞 음만 인정한다
+            const ps = slots[i], pk = ps.item.kind;
+            if (pk === 'break' || (pk === 'rest' && ps.item.ch === ' ')) continue;
+            if (pk === 'syl' && ps.midi != null && Math.abs(ps.endBeat - t) < ALIGN_EPS) { slideFrom = ps.midi; slot.legatoFrom = ps.midi; }
+            break;
           }
-        } else {
-          slot.notes.push({ off, dur: mainDur, midi: mainMidi, vel, shape, slideFrom, chroma, fixed: !!it.staccato });   // fixed: ~ 로 늘리지 않는다
         }
 
-        if (o.bass && it.bassDeg) {
-          slot.notes.push({ off: 0, dur: len, midi: midiOf(it.bassDeg - 1 - n), vel: 0.7, shape: 'normal', bass: true });
-        }
-        // ㅎ 받침: 멜로디 음을 근음으로 한 3화음 (한 옥타브 아래, 멜로디와 같은 길이로 동시에)
-        if (it.chord) {
-          const midis = chroma
-            ? [mainMidi + 12 * CHORD_OCTAVE, mainMidi + 12 * CHORD_OCTAVE + 4, mainMidi + 12 * CHORD_OCTAVE + 7]
-            : [0, 2, 4].map((k) => midiOf(abs + n * CHORD_OCTAVE + k) + semi);   // 반음 이동한 음이면 코드도 같이 옮긴다
+        slot.notes.push({ off, dur: mainDur, midi: mainMidi, vel, shape, slideFrom, chroma, fixed: !!it.staccato, vibrato: !!it.vibrato });   // fixed: ~ 로 늘리지 않는다
+
+        // 코드(종성 ㄺ…ㅀ): 스케일의 N도 위에 쌓은 3화음 (조성 기준, 멜로디 글자의 음과 상관없이 한 옥타브 아래에서 같은 길이로 동시에)
+        if (it.chordDeg) {
+          const root = it.chordDeg - 1 + n * (CHORD_OCTAVE + it.chordOct);
+          const midis = [0, 2, 4].map((k) => midiOf(root + k));
           for (const m of midis) slot.notes.push({ off: 0, dur: len, midi: m, vel: CHORD_VEL, shape: 'normal', chord: true });
-          slot.chord = { name: chordName(midis), midis };
+          slot.chord = { name: chordName(midis), midis, degree: it.chordDeg, octave: it.chordOct };
+        }
+        // 전조(종성 ㄳ): 이 글자의 음이 이후의 으뜸음이 된다 (가장 가까운 한 옥타브 안에서 으뜸음 자리를 다시 잡는다)
+        if (it.modulate) {
+          const pc = ((mainMidi % 12) + 12) % 12;
+          slot.modulate = { from: ((rootMidi % 12) + 12) % 12, to: pc };
+          rootMidi = rootOfPc(pc);
         }
         slot.midi = mainMidi;
         slot.beats = len;
         t += len;
+      } else if (it.kind === 'chord') {
+        // 코드만 있는 글자(으+ㄺ…): 탑노트 없이 3화음만. 소리 나는 음이 없으므로 slot.midi 는 null 이다
+        const len = e.fix != null ? e.fix : it.beats;
+        if (e.fix != null) slot.fixedBeats = e.fix;
+        const root = it.chordDeg - 1 + n * (CHORD_OCTAVE + it.chordOct);
+        const midis = [0, 2, 4].map((k) => midiOf(root + k));
+        for (const m of midis) slot.notes.push({ off: 0, dur: len, midi: m, vel: CHORD_ONLY_VEL, shape: 'normal', chord: true });
+        slot.chord = { name: chordName(midis), midis, degree: it.chordDeg, octave: it.chordOct };
+        slot.beats = len;
+        t += len;
       } else if (it.kind === 'break') {
-        /* 줄바꿈: 다음 마디의 첫 박까지 쉰다 → 다음 줄은 항상 마디 처음에서 시작한다.
-         *  - 줄이 마디 선에서 딱 끝났으면 쉼 없이 바로 다음 줄로 간다.
-         *  - 아무것도 연주하지 않은 빈 줄은 한 마디를 통째로 쉰다. */
+        slot.beats = 0;                 // 줄바꿈: 화면에서만 줄을 나눈다 (박자에 영향 없음)
+      } else if (it.bar) {
+        /* ~ : 다음 마디의 첫 박까지 쉰다 → 다음 글은 항상 마디 처음에서 시작한다.
+         *  - 마디 선에서 딱 끝났으면 쉼 없이 바로 이어 간다.
+         *  - 바로 앞이 마디 선인데 그 뒤로 아무것도 연주하지 않았으면(~~ 처럼 겹치거나 맨 앞) 한 마디를 통째로 쉰다. */
         let target = Math.ceil(t / BAR_BEATS - ALIGN_EPS) * BAR_BEATS;
         if (target - t < ALIGN_EPS) target = t - lineStart < ALIGN_EPS ? t + BAR_BEATS : t;
         slot.beats = target - t;
@@ -749,23 +773,45 @@
   }
 
   /* ───────────── 리듬 반주 (4/4 박자) ─────────────
-   * 반환: { events: [{ beat, type, accent }], beats }
-   *   type: 'click' | 'kick' | 'snare' | 'hat'
+   * 반환: { events: [{ beat, type, accent, soft? }], beats }
+   *   type: 'click' | 'kick' | 'snare' | 'clap' | 'hat'(닫힌 하이햇) | 'ohat'(열린 하이햇)
+   *   accent: 강하게, soft: 아주 여리게(고스트 노트)
    *   beats: 반주를 포함한 전체 길이 (마디 단위로 올림)
+   *
+   * 드럼 프리셋: 한 마디를 16분음표 16칸(한 칸 = 0.25박)으로 나눈 패턴. 소리마다 16글자 문자열이고,
+   *   X = 강하게 · x = 보통 · o = 여리게(고스트) · . = 없음.   swing: 홀수 칸(16분음표 뒷박)을 늦추는 정도 (1/3 = 셋잇단 셔플)
    */
-  const DRUM_PATTERN = { kick: [0, 4, 5], snare: [2, 6] };   // 8분음표 칸(0~7) 기준, 하이햇은 매 칸
+  const STEPS = 16, STEP_BEATS = 0.25;
+  const DRUM_LANES = ['kick', 'snare', 'clap', 'hat', 'ohat'];
+  const DRUM_PRESETS = {
+    drums8:  { name: '8비트',
+               kick:  'X.......x.x.....', snare: '....x.......x...', hat: 'X.x.X.x.X.x.X.x.' },
+    drums16: { name: '16비트',
+               kick:  'X......x..x.....', snare: '....x.......x...', hat: 'XoxoXoxoXoxoXoxo' },
+    disco:   { name: '디스코',
+               kick:  'X...x...x...x...', snare: '....x.......x...', hat: 'X...X...X...X...', ohat: '..x...x...x...x.' },
+    house:   { name: '하우스',
+               kick:  'X...x...x...x...', clap:  '....x.......x...', hat: '...o...o...o...o', ohat: '..x...x...x...x.' },
+    ukg:     { name: 'UK 개러지 (2-step)', swing: 1 / 3,
+               kick:  'X..o......x.....', snare: '....x..o....x..o', hat: 'xoxoxo.oxoxoxo.o', ohat: '......x.......x.' },
+    dnb:     { name: '드럼 앤 베이스',
+               kick:  'X.........x.....', snare: '....X..o....X.o.', hat: 'x.x.x.x.x.x.x...', ohat: '..............x.' },
+  };
   function rhythm(mode, totalBeats) {
     const bars = Math.ceil(totalBeats / 4);
     const events = [];
+    const preset = DRUM_PRESETS[mode];
     if (mode === 'metronome') {
       for (let b = 0; b < bars * 4; b++) events.push({ beat: b, type: 'click', accent: b % 4 === 0 });
-    } else if (mode === 'drums8') {
+    } else if (preset) {
       for (let bar = 0; bar < bars; bar++) {
-        for (let step = 0; step < 8; step++) {
-          const beat = bar * 4 + step / 2;
-          events.push({ beat, type: 'hat', accent: step % 2 === 0 });
-          if (DRUM_PATTERN.kick.includes(step)) events.push({ beat, type: 'kick', accent: step === 0 });
-          if (DRUM_PATTERN.snare.includes(step)) events.push({ beat, type: 'snare', accent: false });
+        for (let step = 0; step < STEPS; step++) {
+          const beat = bar * 4 + step * STEP_BEATS + (step % 2 === 1 ? (preset.swing || 0) * STEP_BEATS : 0);
+          for (const lane of DRUM_LANES) {
+            const c = (preset[lane] || '')[step];
+            if (!c || c === '.') continue;
+            events.push({ beat, type: lane, accent: c === 'X', soft: c === 'o' });
+          }
         }
       }
     } else {
@@ -774,7 +820,7 @@
     return { events, beats: bars * 4 };
   }
 
-  const api = { parse, unroll, schedule, rhythm, BAR_BEATS, decompose, noteName, durationInfo, blackOffsets, TENSE, MEDIALS, VOWEL_PARTS, SCALES, NOTE_NAMES, INIT_RULES, MEDIAL_RULES, FINAL_REP, FINAL_KIND };
+  const api = { parse, unroll, schedule, rhythm, BAR_BEATS, decompose, noteName, durationInfo, blackOffsets, TENSE, MEDIALS, VOWEL_PARTS, SCALES, NOTE_NAMES, INIT_RULES, MEDIAL_RULES, FINAL_FX, ENABLED_INITIALS, DRUM_PRESETS, diatonicChords };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HM = api;
 })(typeof window !== 'undefined' ? window : globalThis);
