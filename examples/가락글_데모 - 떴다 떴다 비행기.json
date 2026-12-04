@@ -1,0 +1,14 @@
+{
+  "format": "geulgarak-score",
+  "version": 1,
+  "savedAt": "2026-12-04T10:31:32.601Z",
+  "text": "# 데모 - 떴다 떴다 비행기\n뎌나거너 더더뎌~\n너너녀~ 더머며~\n뎌나거너 더더뎌~\n너너더너 교~",
+  "settings": {
+    "timbre": "piano",
+    "root": 0,
+    "scale": "major",
+    "rhythm": "drums8",
+    "bpm": 160,
+    "free": false
+  }
+}

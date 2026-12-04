@@ -56,6 +56,7 @@
       <select id="rhythm">
         <option value="none">없음</option>
         <option value="metronome">메트로놈</option>
+        <option value="kick4">4박자 킥</option>
         <option value="drums8">8비트 드럼</option>
         <option value="drums16">16비트 드럼</option>
         <option value="disco">디스코</option>
@@ -68,21 +69,38 @@
       <label class="field-label" for="bpm">템포 <span><span class="val" id="bpmOut">120</span> BPM</span></label>
       <input type="range" id="bpm" min="40" max="240" value="120">
     </div>
-    <div class="field slider">
-      <label class="field-label" for="vol">볼륨 <span class="val" id="volOut">70%</span></label>
-      <input type="range" id="vol" min="0" max="100" value="70">
-    </div>
   </div>
 
   <div class="topbar-end">
-    <div class="actions file-actions">
-      <button id="save" class="btn ghost small" type="button" title="지금 악보(글자와 설정)를 JSON 파일로 저장">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        저장
+    <div class="mixer">
+      <button id="mixerBtn" class="btn ghost small" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mixerPop" title="볼륨 믹서: 전체 · 멜로디 · 리듬">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="4" x2="5" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/><circle cx="5" cy="14" r="2" fill="currentColor"/><circle cx="12" cy="8" r="2" fill="currentColor"/><circle cx="19" cy="16" r="2" fill="currentColor"/></svg>
+        믹서
       </button>
-      <button id="load" class="btn ghost small" type="button" title="저장해 둔 악보 JSON 파일 불러오기">
+      <div id="mixerPop" class="mixer-pop" role="group" aria-label="볼륨 믹서" hidden>
+        <div class="field slider">
+          <label class="field-label" for="vol" title="전체 볼륨 (멜로디·리듬 모두)">전체 볼륨 <span class="val" id="volOut">70%</span></label>
+          <input type="range" id="vol" min="0" max="100" value="70">
+        </div>
+        <div class="field slider">
+          <label class="field-label" for="mvol" title="멜로디(코드·병렬 트랙 포함)만의 볼륨 — 전체 볼륨과는 따로 조절">멜로디 볼륨 <span class="val" id="mvolOut">100%</span></label>
+          <input type="range" id="mvol" min="0" max="100" value="100">
+        </div>
+        <div class="field slider">
+          <label class="field-label" for="rvol" title="리듬(메트로놈·드럼 비트)만의 볼륨 — 위의 볼륨과는 따로 조절">리듬 볼륨 <span class="val" id="rvolOut">100%</span></label>
+          <input type="range" id="rvol" min="0" max="100" value="100">
+        </div>
+      </div>
+    </div>
+    <div class="actions file-actions">
+      <button id="newDoc" class="btn ghost small icon-only" type="button" aria-label="새 문서" title="새 문서: 입력창을 비우고 처음부터 시작 (음색·키·템포 같은 설정은 그대로)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </button>
+      <button id="save" class="btn ghost small icon-only" type="button" aria-label="저장" title="지금 악보(글자와 설정)를 JSON 파일로 저장">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button id="load" class="btn ghost small icon-only" type="button" aria-label="불러오기" title="저장해 둔 악보 JSON 파일 불러오기">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        불러오기
       </button>
       <input id="loadFile" type="file" accept=".json,application/json" hidden>
     </div>
@@ -236,6 +254,7 @@
   <table>
     <tbody>
       <tr><th>메트로놈</th><td>매 박 클릭, 마디 첫 박은 높은 소리로 강세</td></tr>
+      <tr><th>4박자 킥</th><td>킥만 매 박(1·2·3·4박)에 정박으로 찍음 (1박은 강하게)</td></tr>
       <tr><th>8비트 드럼</th><td>하이햇 8분음표 · 킥 1박·3박·3박 뒤 · 스네어 2박·4박</td></tr>
       <tr><th>16비트 드럼</th><td>하이햇 16분음표(박마다 강세, 뒷박은 여리게) · 킥 1박·2박 뒤·3박 뒤 · 스네어 2박·4박</td></tr>
       <tr><th>디스코</th><td>킥 매 박(4-on-the-floor) · 스네어 2박·4박 · 하이햇 8분음표(박마다 닫힌 하이햇, 뒷박마다 열린 하이햇)</td></tr>
@@ -316,9 +335,9 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const el = { text: $('text'), root: $('root'), scale: $('scale'), timbre: $('timbre'), rhythm: $('rhythm'), bpm: $('bpm'), bpmOut: $('bpmOut'),
-               vol: $('vol'), volOut: $('volOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
+               vol: $('vol'), volOut: $('volOut'), rvol: $('rvol'), rvolOut: $('rvolOut'), mvol: $('mvol'), mvolOut: $('mvolOut'), play: $('play'), playLabel: $('playLabel'), stop: $('stop'),
                view: $('view'), viewCard: $('viewCard'), dock: $('dock'), theme: $('themeToggle'), mirror: $('textMirror'),
-               save: $('save'), load: $('load'), loadFile: $('loadFile'), colorToggle: $('colorToggle'), free: $('freeMode'), flashToggle: $('flashToggle'), perfToggle: $('perfToggle') };
+               save: $('save'), load: $('load'), newDoc: $('newDoc'), loadFile: $('loadFile'), colorToggle: $('colorToggle'), free: $('freeMode'), flashToggle: $('flashToggle'), perfToggle: $('perfToggle') };
 
   /* ───────────── 악기 ─────────────
    * 악기 = playNote(ctx, dest, note) 함수. 반환값은 정지할 때 호출할 stop() 함수.
@@ -1048,7 +1067,7 @@
    * 끝이 있는 곡은 시작할 때 전부 예약한다. 무한 반복({ })이 있으면 앞부분만 먼저 예약하고,
    * 반복 구간과 반주는 타이머(pump)가 재생 위치보다 LOOKAHEAD 초 앞까지만 조금씩 예약해 나간다. */
   const LOOKAHEAD = 2.5, PUMP_MS = 250;   // 백그라운드 탭에서는 타이머가 1초에 한 번으로 느려지므로 넉넉하게 잡는다
-  let ctx = null, comp = null, master = null;
+  let ctx = null, comp = null, master = null, drumBus = null, melBus = null;
   let scheduled = [];         // 예약한 소리: { until(소리가 끝나는 시각, 초), stop() }
   let pumpTimer = 0;
   let loopSec = null;         // 무한 반복 구간 { start, len } (초, 곡 시작 기준). 없으면 null
@@ -1084,6 +1103,12 @@
     master = ctx.createGain();
     master.gain.value = Number(el.vol.value) / 100;
     master.connect(comp);
+    drumBus = ctx.createGain();                     // 리듬만의 볼륨 (전체 볼륨 앞에서 따로 조절)
+    drumBus.gain.value = Number(el.rvol.value) / 100;
+    drumBus.connect(master);
+    melBus = ctx.createGain();                      // 멜로디(코드·병렬 트랙 포함)만의 볼륨
+    melBus.gain.value = Number(el.mvol.value) / 100;
+    melBus.connect(master);
 
     t0 = ctx.currentTime + 0.12;
     secSlots = compiled.all.map((s) => ({ start: s.startBeat * spb, end: s.endBeat * spb }));   // 앞쪽은 멜로디, 뒤쪽은 병렬 트랙
@@ -1094,11 +1119,11 @@
     loopSec = lp ? { start: lp.startBeat * spb, len: (lp.endBeat - lp.startBeat) * spb } : null;
 
     // shift(박)만큼 뒤로 밀어서 예약한다 (무한 반복의 n번째 바퀴, 반주의 n번째 마디)
-    const dest = master;
+    const dest = melBus;
     const addDrums = (events, shift) => {
       for (const ev of events) {
         const t = t0 + (ev.beat + shift) * spb;
-        scheduled.push({ until: t + 0.5, stop: drumKit[ev.type](ctx, dest, t, ev) });
+        scheduled.push({ until: t + 0.5, stop: drumKit[ev.type](ctx, drumBus, t, ev) });
       }
     };
     const addNotes = (slot, shift) => {
@@ -1207,7 +1232,7 @@
       const list = scheduled;
       setTimeout(() => { list.forEach((s) => s.stop()); m.disconnect(); }, 80);
     }
-    scheduled = []; master = null; playing = false; loopSec = null; parInfinite = false; parWrap = null;
+    scheduled = []; master = null; drumBus = null; melBus = null; playing = false; loopSec = null; parInfinite = false; parWrap = null;
     for (const i of current) if (chipEls[i]) chipEls[i].classList.remove('on');
     current = [];
     el.mirror.querySelectorAll('.flash').forEach((n) => n.classList.remove('flash'));
@@ -1248,7 +1273,15 @@
     el.volOut.textContent = el.vol.value + '%'; paintRange(el.vol);
     if (master) master.gain.value = Number(el.vol.value) / 100;
   });
-  paintRange(el.bpm); paintRange(el.vol);
+  el.mvol.addEventListener('input', () => {
+    el.mvolOut.textContent = el.mvol.value + '%'; paintRange(el.mvol);
+    if (melBus) melBus.gain.value = Number(el.mvol.value) / 100;
+  });
+  el.rvol.addEventListener('input', () => {
+    el.rvolOut.textContent = el.rvol.value + '%'; paintRange(el.rvol);
+    if (drumBus) drumBus.gain.value = Number(el.rvol.value) / 100;
+  });
+  paintRange(el.bpm); paintRange(el.vol); paintRange(el.rvol); paintRange(el.mvol);
 
   /* ───────────── 악보 저장 / 불러오기 ─────────────
    * 악보 = 입력한 글 + 연주 설정(음색·키·스케일·리듬·템포). 음 자체는 저장하지 않고 글에서 그때그때 만든다.
@@ -1264,7 +1297,7 @@
       text: el.text.value,
       settings: {
         timbre: el.timbre.value, root: Number(el.root.value), scale: el.scale.value,
-        rhythm: el.rhythm.value, bpm: Number(el.bpm.value), free: el.free.checked,
+        rhythm: el.rhythm.value, bpm: Number(el.bpm.value), rvol: Number(el.rvol.value), mvol: Number(el.mvol.value), free: el.free.checked,
       },
     };
     // 파일 이름: 가락글_[글의 첫 줄] — 첫 줄이 20자보다 길거나 줄바꿈이 없으면 앞 20자까지만. # (주석 기호)와 파일 이름에 못 쓰는 글자는 뺀다.
@@ -1290,6 +1323,14 @@
       el.bpm.value = Math.min(Number(el.bpm.max), Math.max(Number(el.bpm.min), Math.round(Number(s.bpm))));
       el.bpmOut.textContent = el.bpm.value; paintRange(el.bpm);
     }
+    if (s.rvol != null && Number.isFinite(Number(s.rvol))) {
+      el.rvol.value = Math.min(100, Math.max(0, Math.round(Number(s.rvol))));
+      el.rvolOut.textContent = el.rvol.value + '%'; paintRange(el.rvol);
+    }
+    if (s.mvol != null && Number.isFinite(Number(s.mvol))) {
+      el.mvol.value = Math.min(100, Math.max(0, Math.round(Number(s.mvol))));
+      el.mvolOut.textContent = el.mvol.value + '%'; paintRange(el.mvol);
+    }
     el.text.value = data.text;
     el.text.scrollTop = 0;
     saveHeader();                    // 불러온 설정도 새로 고친 뒤까지 유지
@@ -1311,6 +1352,14 @@
     }
   }
 
+  el.newDoc.addEventListener('click', () => {
+    if (el.text.value.trim() && !confirm('입력창을 비우고 새 문서로 시작할까요?'+String.fromCharCode(10)+'저장하지 않은 글은 사라집니다.')) return;
+    stopPlayback();
+    el.text.value = '';
+    el.text.scrollTop = 0;
+    render();
+    el.text.focus();
+  });
   el.save.addEventListener('click', saveScore);
   el.load.addEventListener('click', () => el.loadFile.click());
   el.loadFile.addEventListener('change', () => {
@@ -1523,7 +1572,8 @@
     document.body.classList.toggle('perf', on);
     el.perfToggle.setAttribute('aria-pressed', String(on));
     el.text.readOnly = on;                    // 글 수정 막기 (입력창은 숨겨지지만 단축키·포커스로도 못 바꾸게)
-    el.load.disabled = on;                    // 악보 불러오기도 글을 바꾸므로 막는다
+    el.load.disabled = on;                    // 악보 불러오기·새 문서도 글을 바꾸므로 막는다
+    el.newDoc.disabled = on;
     if (on) { el.text.blur(); perfShow(playing ? perf.at : -1, true); }
     else if (compiled) buildRoll();           // 숨겨져 있던 피아노 롤을 다시 맞춘다
   }
@@ -1539,11 +1589,27 @@
 
   /* 헤더 설정(음색·키·스케일·리듬·자유 모드·템포·볼륨)은 새로 고쳐도 유지한다: 바꿀 때마다 localStorage 에 저장하고,
    * 시작할 때 읽어 온다. 저장된 값이 이 앱에 없는 값이면 그 항목만 기본값으로 둔다. (악보 파일의 settings 와는 별개) */
+  /* 믹서 팝업: 볼륨 슬라이더 3개를 버튼 하나로 접어 둔다 (슬라이더 요소는 그대로라 값·저장 로직은 변함없음) */
+  (() => {
+    const btn = $('mixerBtn'), pop = $('mixerPop');
+    const place = () => {                      // 팝업이 화면 밖으로 나가 가려지지 않도록 가로 위치를 화면 안으로 맞춘다
+      pop.style.right = 'auto'; pop.style.left = '0px';
+      const b = btn.getBoundingClientRect(), w = pop.offsetWidth, vw = document.documentElement.clientWidth;
+      const x = Math.max(8, Math.min(b.right - w, vw - w - 8));      // 버튼 오른쪽에 맞추되 화면 안쪽으로
+      pop.style.left = (x - b.left) + 'px';
+    };
+    const setOpen = (open) => { pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) place(); };
+    window.addEventListener('resize', () => { if (!pop.hidden) place(); });
+    btn.addEventListener('click', () => setOpen(pop.hidden));
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { setOpen(false); btn.focus(); } });
+  })();
+
   const HEADER_KEY = 'headerSettings';
   const saveHeader = () => {
     const v = {
       timbre: el.timbre.value, root: el.root.value, scale: el.scale.value, rhythm: el.rhythm.value,
-      free: el.free.checked, bpm: el.bpm.value, vol: el.vol.value,
+      free: el.free.checked, bpm: el.bpm.value, vol: el.vol.value, rvol: el.rvol.value, mvol: el.mvol.value,
     };
     try { localStorage.setItem(HEADER_KEY, JSON.stringify(v)); } catch (e) {}
   };
@@ -1554,14 +1620,16 @@
     for (const k of ['timbre', 'root', 'scale', 'rhythm']) if (v[k] != null && selectHas(el[k], v[k])) el[k].value = String(v[k]);
     if (typeof v.free === 'boolean') el.free.checked = v.free;
     const num = (x, sl) => (Number.isFinite(Number(x)) ? Math.min(Number(sl.max), Math.max(Number(sl.min), Math.round(Number(x)))) : null);
-    const b = num(v.bpm, el.bpm), vo = num(v.vol, el.vol);
+    const b = num(v.bpm, el.bpm), vo = num(v.vol, el.vol), rv = num(v.rvol, el.rvol), mv = num(v.mvol, el.mvol);
     if (b != null) el.bpm.value = b;
     if (vo != null) el.vol.value = vo;
-    el.bpmOut.textContent = el.bpm.value; el.volOut.textContent = el.vol.value + '%';
-    paintRange(el.bpm); paintRange(el.vol);
+    if (rv != null) el.rvol.value = rv;
+    if (mv != null) el.mvol.value = mv;
+    el.bpmOut.textContent = el.bpm.value; el.volOut.textContent = el.vol.value + '%'; el.rvolOut.textContent = el.rvol.value + '%'; el.mvolOut.textContent = el.mvol.value + '%';
+    paintRange(el.bpm); paintRange(el.vol); paintRange(el.rvol); paintRange(el.mvol);
     applyFreeMode();
   })();
-  [el.timbre, el.root, el.scale, el.rhythm, el.bpm, el.vol].forEach((c) => c.addEventListener('input', saveHeader));
+  [el.timbre, el.root, el.scale, el.rhythm, el.bpm, el.vol, el.rvol, el.mvol].forEach((c) => c.addEventListener('input', saveHeader));
   el.free.addEventListener('change', saveHeader);
   window.addEventListener('resize', syncMirror);
   let resizeRaf = 0;

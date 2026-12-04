@@ -784,6 +784,8 @@
   const STEPS = 16, STEP_BEATS = 0.25;
   const DRUM_LANES = ['kick', 'snare', 'clap', 'hat', 'ohat'];
   const DRUM_PRESETS = {
+    kick4:   { name: '4박자 킥',
+               kick:  'X...x...x...x...' },
     drums8:  { name: '8비트',
                kick:  'X.......x.x.....', snare: '....x.......x...', hat: 'X.x.X.x.X.x.X.x.' },
     drums16: { name: '16비트',

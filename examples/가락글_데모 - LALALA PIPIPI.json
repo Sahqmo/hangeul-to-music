@@ -1,0 +1,16 @@
+{
+  "format": "geulgarak-score",
+  "version": 1,
+  "savedAt": "2026-12-04T11:03:12.051Z",
+  "text": "# 데모 - LALALA PIPIPI\n[1{\"(윽)아사마다 마 미비 마다 나다나다 나가받가\n아사마다 마 미비 마다 나다나다 나가가가\n(악){(4)매매각} 마낟닫맏\n(악)맏싿 받고 받고 난 또 다다다다 내가 받고\"}]\n \n[2{{(2)랃앟읈윽앟 랃앟읈윽앟\n맏앟읉윽앟 맏앟읉윽앟\n받앟읊윽앟 받앟읊윽앟\n닫앟읇윽앟 닫앟읇윽앟}}]",
+  "settings": {
+    "timbre": "square",
+    "root": 7,
+    "scale": "major",
+    "rhythm": "drums8",
+    "bpm": 200,
+    "rvol": 92,
+    "mvol": 78,
+    "free": true
+  }
+}
