@@ -58,16 +58,21 @@
   [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 0.1875rem; }
 
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.875rem 1.5rem; }
-  .brand { display: flex; align-items: center; gap: 0.625rem; color: inherit; text-decoration: none; }
+  /* 세 페이지 공통 헤더: 가락글 헤더와 같은 높이·여백·경계선 (이 영역은 모든 페이지에 기본으로 있는 것으로 본다) */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 2.5vw, 28px);
+    box-sizing: border-box; min-height: 84px;       /* 가락글 헤더의 실제 높이(약 80px)보다 살짝 넉넉하게 — 세 페이지 같은 값 */
+    background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); position: relative; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
   .logo {
-    flex: none; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 0.6875rem;
-    font-size: 1.1875rem; font-weight: 700; color: #fff;
-    background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); box-shadow: 0 0.5rem 1.125rem -8px rgba(var(--grad-rgb), .85);
+    flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+    font-size: 19px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); box-shadow: 0 8px 18px -8px rgba(var(--grad-rgb), .85);
   }
-  .brand b { font-size: 1.0625rem; letter-spacing: -.02em; white-space: nowrap; }
+  .brand b { font-size: 18px; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; }
   .theme-toggle {
-    width: 2.375rem; height: 2.375rem; display: grid; place-items: center; cursor: pointer; color: var(--text-2);
+    width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; color: var(--text-2);
     background: var(--surface); border: 1px solid var(--line-strong); border-radius: 50%;
   }
   .theme-toggle:hover { background: var(--surface-2); }
@@ -100,7 +105,7 @@
   #name::placeholder { color: var(--dim); font-weight: 400; letter-spacing: 0; }
   #name:focus { border-color: rgba(var(--accent-rgb), .6); box-shadow: 0 0 0 0.25rem rgba(var(--accent-rgb), .15), var(--shadow); }
   .submit {
-    flex: none; padding: 0 1.875rem; font: inherit; font-size: 1.1875rem; font-weight: 650; color: #fff; cursor: pointer; border: 0; border-radius: var(--r-lg);
+    flex: none; width: min(100%, 15rem); padding: 0.875rem 2rem; font: inherit; font-size: 1.1875rem; font-weight: 650; color: #fff; cursor: pointer; border: 0; border-radius: var(--r-lg);
     background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); box-shadow: 0 0.625rem 1.375rem -12px rgba(var(--grad-rgb), .95);
     transition: transform .15s var(--ease), filter .15s, opacity .15s;
   }
@@ -118,7 +123,7 @@
   }
   .who-intro { grid-area: intro; margin: 0; font-size: 1rem; color: var(--dim); letter-spacing: .02em; }
   .who { grid-area: who; font-size: clamp(1.875rem, 6dvh, 2.875rem); line-height: 1.15; font-weight: 800; letter-spacing: .06em; }
-  .dodeca { grid-area: art; height: clamp(14.375rem, calc(100dvh - 20.625rem), 31.25rem); width: auto; max-width: 94vw; aspect-ratio: 1; overflow: visible; margin: 2px 0 0.375rem; }
+  .dodeca { grid-area: art; height: clamp(14.375rem, calc(100dvh - 20.625rem - 26px), 31.25rem); width: auto; max-width: 94vw; aspect-ratio: 1; overflow: visible; margin: 2px 0 0.375rem; }
   .scale-name { grid-area: scale; min-height: 1.4em; margin: 2px 0 0; font-size: 1.1875rem; font-weight: 650; color: var(--accent); }
   .scale-notes { grid-area: notes; margin: 0; font-size: 0.9375rem; color: var(--dim); }
   .view-result .actions { grid-area: actions; justify-self: center; }          /* (가로 배치 규칙이 이 뒤에 와야 덮어쓴다) */
@@ -128,7 +133,7 @@
       grid-template-columns: auto minmax(18.75rem, 27.5rem); grid-template-rows: 1fr repeat(5, auto) 1fr;
       grid-template-areas: none; column-gap: 4rem; row-gap: 0.625rem; justify-items: start; text-align: left;
     }
-    .dodeca { grid-column: 1; grid-row: 1 / -1; align-self: center; height: min(calc(100dvh - 7.5rem), 38.75rem); margin: 0; }
+    .dodeca { grid-column: 1; grid-row: 1 / -1; align-self: center; height: min(calc(100dvh - 7.5rem - 26px), 38.75rem); margin: 0; }
     .who-intro { grid-column: 2; grid-row: 2; font-size: 1.125rem; }
     .who { grid-column: 2; grid-row: 3; font-size: clamp(2.5rem, 8dvh, 4rem); }
     .scale-name { grid-column: 2; grid-row: 4; font-size: 1.375rem; }
@@ -210,12 +215,29 @@
   .btn.primary:hover { filter: brightness(1.07); background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); }
 
   @media (prefers-reduced-motion: reduce) { .submit, #name { transition: none; } }
+  /* 가짜 로딩 화면: 12음 점이 차례로 한 번 켜지며 한 바퀴 돌고, 점선 원이 천천히 돈다 (그래픽만) */
+  .loading { gap: 0; }
+  .spin { width: 9rem; height: 9rem; overflow: visible; }
+  .spin-ring { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 3 5; transform-origin: 80px 80px; animation: ldRotate 9s linear infinite; }
+  .spin-dots circle { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: ldDot .35s ease-in-out both; animation-delay: var(--d); }       /* 점마다 출발 시각(--d)이 ease-in-out 으로 퍼져 있어 한 바퀴가 느리게-빠르게-느리게 0.8초 안에 지나간다 */
+  .spin-dots circle:first-child { animation: ldDotTop .9s ease-in-out both; }       /* 맨 위 점: 처음에 한 번, 한 바퀴가 끝날 때 한 번 더 */
+  @keyframes ldDotTop {
+    0%, 39%, 61%, 100% { transform: scale(1); fill: var(--surface); stroke: var(--line-strong); }
+    15.5%, 77% { transform: scale(1.9); fill: var(--accent); stroke: var(--accent); }
+  }
+  @keyframes ldDot {
+    0%, 100% { transform: scale(1); fill: var(--surface); stroke: var(--line-strong); }
+    40% { transform: scale(1.9); fill: var(--accent); stroke: var(--accent); }
+  }
+  @keyframes ldRotate { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin-ring, .spin-dots circle, .spin-dots circle:first-child { animation: none; } }
+
 </style>
 </head>
 <body>
 
 <header class="topbar">
-  <a class="brand" href="../index.html" title="한글 음악 실험실 (미니 프로젝트 모음)으로 돌아가기">
+  <a class="brand" href="../index.html" aria-label="한글 음악 실험실 메인 페이지로" title="한글 음악 실험실 (메인 페이지)로 돌아가기">
     <div class="logo" aria-hidden="true">♪</div>
     <b>한글 음악 실험실</b>
   </a>
@@ -236,10 +258,18 @@
     <form id="nameForm" class="name-form" autocomplete="off">
       <div class="name-row">
         <input id="name" type="text" inputmode="text" placeholder="이름" aria-label="이름 (최대 5글자)" autofocus spellcheck="false">
-        <button id="submit" class="submit" type="submit" disabled>확인</button>
       </div>
       <span id="count" class="count" aria-live="polite">0 / 5</span>
+      <button id="submit" class="submit" type="submit" disabled>확인</button>
     </form>
+  </div>
+
+  <!-- 1.5단계: 가짜 로딩 (제출하면 잠깐 보였다가 결과로 넘어간다) -->
+  <div id="loadingView" class="stage loading" role="status" aria-label="음계를 만드는 중" hidden>
+    <svg class="spin" viewBox="0 0 160 160" aria-hidden="true">
+      <circle class="spin-ring" cx="80" cy="80" r="60"/>
+      <g class="spin-dots"><circle style="--d:0.000s" cx="80.0" cy="20.0" r="5"/><circle style="--d:0.088s" cx="110.0" cy="28.0" r="5"/><circle style="--d:0.126s" cx="132.0" cy="50.0" r="5"/><circle style="--d:0.157s" cx="140.0" cy="80.0" r="5"/><circle style="--d:0.185s" cx="132.0" cy="110.0" r="5"/><circle style="--d:0.212s" cx="110.0" cy="132.0" r="5"/><circle style="--d:0.238s" cx="80.0" cy="140.0" r="5"/><circle style="--d:0.265s" cx="50.0" cy="132.0" r="5"/><circle style="--d:0.293s" cx="28.0" cy="110.0" r="5"/><circle style="--d:0.324s" cx="20.0" cy="80.0" r="5"/><circle style="--d:0.362s" cx="28.0" cy="50.0" r="5"/><circle style="--d:0.450s" cx="50.0" cy="28.0" r="5"/></g>
+    </svg>
   </div>
 
   <!-- 2단계: 결과 — C 부터 B 까지 반음씩 시계방향으로 놓은 12각형, 이름이 고른 음을 강조하고 그 음들이 만드는 다각형을 칠한다 -->
@@ -664,11 +694,25 @@
     $('inputView').hidden = false;
     input.focus(); input.select();
   }
+  /* 가짜 로딩: 실제 계산은 순식간이지만, 돌아가는 그래픽을 잠깐(약 0.9초) 보여 준 뒤 결과를 연다 */
+  var loadTimer = 0, loading = false;
+  function showLoading(name) {
+    if (loading) return;
+    loading = true;
+    $('inputView').hidden = true;
+    $('loadingView').hidden = false;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    loadTimer = setTimeout(function () { endLoading(); showResult(name); }, reduce ? 400 : 900);
+  }
+  function endLoading() {
+    clearTimeout(loadTimer); loading = false;
+    $('loadingView').hidden = true;
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = clamp(input.value).trim();
     if (!name) return;
-    showResult(name);
+    showLoading(name);
   });
   $('again').addEventListener('click', showInput);
 

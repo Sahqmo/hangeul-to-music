@@ -58,14 +58,19 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   a { color: var(--accent); }
 
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; }
+  /* 세 페이지 공통 헤더: 가락글 헤더와 같은 높이·여백·경계선 (이 영역은 모든 페이지에 기본으로 있는 것으로 본다) */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 2.5vw, 28px);
+    box-sizing: border-box; min-height: 84px;       /* 가락글 헤더의 실제 높이(약 80px)보다 살짝 넉넉하게 — 세 페이지 같은 값 */
+    background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); position: relative; z-index: 30; }
   .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
   .logo {
     flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
     font-size: 19px; font-weight: 700; color: #fff;
     background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); box-shadow: 0 8px 18px -8px rgba(var(--grad-rgb), .85);
   }
-  .brand b { font-size: 17px; letter-spacing: -.02em; white-space: nowrap; }
+  .brand b { font-size: 18px; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; }
   .theme-toggle {
     width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; color: var(--text-2);
     background: var(--surface); border: 1px solid var(--line-strong); border-radius: 50%;
@@ -73,7 +78,7 @@
   .theme-toggle:hover { background: var(--surface-2); }
   :root[data-theme="dark"] .i-moon, :root[data-theme="light"] .i-sun { display: none; }
 
-  main { flex: 1; width: min(1040px, 100%); margin: 0 auto; padding: 36px 24px 56px; }
+  main { flex: 1; width: min(1040px, 100%); margin: 0 auto; padding: clamp(48px, 9vh, 96px) 24px 56px; }
   .hero { max-width: 640px; margin-bottom: 40px; }
   .hero h1 { margin: 0 0 14px; font-size: clamp(30px, 5vw, 46px); line-height: 1.18; letter-spacing: -.035em; }
   .hero h1 em {
@@ -117,7 +122,7 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="./" aria-label="한글 음악 실험실 처음으로">
+  <a class="brand" href="index.html" aria-label="한글 음악 실험실 처음으로" title="한글 음악 실험실 (메인 페이지)">
     <div class="logo" aria-hidden="true">♪</div>
     <b>한글 음악 실험실</b>
   </a>
