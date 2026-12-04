@@ -214,7 +214,9 @@ textarea::selection { background: rgba(var(--accent-rgb), .3); color: transparen
 .c-bracket { color: var(--sym-bracket); }   /* 대괄호 [숫자 ] */
 .c-cnt { color: var(--sym-cnt); }           /* (숫자): 반복 횟수 */
 .c-len { color: var(--sym-len); }           /* (모음): 길이·음정 */
-.input-wrap.plain .mirror .dim { opacity: 1; }          /* 글자 색 강조 끔: 모두 기본 글자색 */
+.input-wrap.plain .mirror .dim { opacity: 1; }
+/* 쉼표 글자 작게: 글자 칸(폭·줄 높이)은 그대로 두고 모양만 줄인다 — 크기를 바꾸면 입력창의 커서·줄바꿈과 어긋나기 때문에 transform 으로만 줄이고, 아랫선(기준선)은 유지 */
+.input-wrap.small-rest .mirror .dim { display: inline-block; transform: scale(.55); transform-origin: 50% 74%; }          /* 글자 색 강조 끔: 모두 기본 글자색 */
 .input-wrap.plain .mirror .sym { color: inherit; }
 .input-wrap.plain .mirror .cmt { color: inherit; }
 /* 연주 깜빡임: 지금 울리는 글자 뒤에 옅은 색이 번졌다 사라진다 (입력창 글자는 미러 위에서 투명하므로 레이아웃은 그대로) */
