@@ -79,7 +79,7 @@ a { color: var(--accent); }
   border-bottom: 1px solid var(--line);
   position: relative; z-index: 30;       /* 믹서 팝업이 아래 영역 위에 뜨도록 */
 }
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }   /* 프로젝트 모음(메인 페이지)으로 가는 링크 */
 .logo {
   flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
   font-size: 19px; font-weight: 700; color: #fff;

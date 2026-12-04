@@ -4,9 +4,9 @@
 한국어 위키백과에서 무작위 문서의 본문을 모아, 완성형 글자를 초성·중성·종성으로 나눠 빈도를 센다.
 표준 라이브러리만 쓴다 (Python 3.9 이상).
 
-    python tools/jamo_freq.py              수집 + 집계 (기본)
-    python tools/jamo_freq.py collect      수집만: tools/corpus/<문서 id>.txt 로 저장
-    python tools/jamo_freq.py count        집계만: 저장된 텍스트로 jamo_freq.json / jamo_freq.md 를 다시 만든다
+    python garak-geul/tools/jamo_freq.py              수집 + 집계 (기본)
+    python garak-geul/tools/jamo_freq.py collect      수집만: garak-geul/tools/corpus/<문서 id>.txt 로 저장
+    python garak-geul/tools/jamo_freq.py count        집계만: 저장된 텍스트로 jamo_freq.json / jamo_freq.md 를 다시 만든다
 
 수집은 이어받기가 된다: 이미 받은 문서는 건너뛰고 --pages 개가 될 때까지만 더 받는다.
 옵션은 --help 참고.
@@ -305,7 +305,7 @@ def parse_args(argv):
                    help='collect: 수집만 / count: 집계만 / all: 둘 다 (기본)')
     p.add_argument('--pages', type=at_least(1, int), default=2000, help='모을 문서 수, 이미 받은 문서 포함 (기본 2000)')
     p.add_argument('--delay', type=at_least(0, float), default=1.0, help='요청 사이에 쉬는 시간(초, 기본 1.0)')
-    p.add_argument('--corpus', type=Path, default=HERE / 'corpus', help='텍스트 저장 폴더 (기본 tools/corpus)')
+    p.add_argument('--corpus', type=Path, default=HERE / 'corpus', help='텍스트 저장 폴더 (기본 garak-geul/tools/corpus)')
     p.add_argument('--out', type=Path, default=HERE / 'jamo_freq', help='결과 파일 경로, 확장자 제외 (기본 tools/jamo_freq)')
     p.add_argument('--user-agent', default=DEFAULT_UA, help='요청에 쓸 User-Agent (환경 변수 JAMO_FREQ_UA 로도 지정 가능)')
     return p.parse_args(argv)
