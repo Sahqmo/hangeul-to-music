@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>단어의 별자리 (가제)</title>
+<meta name="description" content="단어를 새기면 멜로디가 되어 하늘에 별자리로 남는 작은 우주">
+<script>
+  /* 첫 화면이 깜빡이지 않도록 렌더링 전에 테마를 정한다: 저장된 선택('theme', 다른 페이지와 공유) → 없으면 OS 설정 */
+  (function () {
+    var s = null;
+    try { s = localStorage.getItem('theme'); } catch (e) {}
+    var t = (s === 'light' || s === 'dark') ? s : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="한글 음악 실험실 메인 페이지로" title="한글 음악 실험실 (메인 페이지)로 돌아가기">
+    <div class="logo" aria-hidden="true">♪</div>
+    <b>한글 음악 실험실</b>
+  </a>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
+    <svg class="i-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    <svg class="i-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- 하늘: 방(우주) 하나. 별자리들이 놓이고, 멜로디가 하나씩 차례로 울린다 -->
+  <section id="sky" class="sky" aria-label="별자리 하늘">
+    <canvas id="canvas"></canvas>
+
+    <div id="rooms" class="rooms" role="tablist" aria-label="우주 고르기"></div>
+
+    <div class="tools">
+      <button id="soundBtn" class="tool" type="button" aria-pressed="false">소리 끄기</button>
+      <div class="how-wrap">
+        <button id="howBtn" class="tool round" type="button" aria-expanded="false" aria-controls="howBubble" aria-label="멜로디가 만들어지는 방법" title="멜로디가 만들어지는 방법">?</button>
+        <div id="howBubble" class="how-bubble" role="dialog" aria-label="멜로디가 만들어지는 방법" hidden>
+          <p class="how-head">단어가 멜로디가 되는 방법</p>
+          <p class="how-p"><b>자음이 음높이를 정해요.</b> 훈민정음이 소리를 낸 자리로 나눈 오음(궁·상·각·치·우)이 마침 펜타토닉의 다섯 음이라서, 그대로 짝지었어요.</p>
+          <div class="how-grid">
+            <span>목구멍 <i>ㅇ ㅎ</i></span><b>도</b>
+            <span>어금니 <i>ㄱ ㅋ</i> · 받침 <i>ㅇ</i></span><b>레</b>
+            <span>혀 <i>ㄴ ㄷ ㅌ ㄹ</i></span><b>미</b>
+            <span>이 <i>ㅅ ㅈ ㅊ</i></span><b>솔</b>
+            <span>입술 <i>ㅁ ㅂ ㅍ</i></span><b>라</b>
+          </div>
+          <p class="how-p"><b>받침은 짧은 음</b>이에요. 글자 모양이 그대로 리듬이 돼요.</p>
+          <p class="how-p">음이 4개보다 적으면 <b>모음도 음</b>이 되고(입을 크게 벌릴수록 높은 음), 그래도 모자라면 되풀이해요. 8개를 넘으면 고르게 8개만 뽑아요.</p>
+          <p class="how-p dim">별은 하루 동안 남았다가 사라져요. 같은 단어를 또 새기면 그 별이 더 밝아져요.</p>
+        </div>
+      </div>
+    </div>
+
+    <p id="status" class="status" aria-live="polite"></p>
+    <p id="empty" class="empty" hidden>아직 이 우주에는 별이 없어요.<br>첫 별을 새겨 보세요.</p>
+
+    <!-- 별자리에 올리면 뜨는 말풍선 (남이 새긴 단어는 여기서만 보인다) -->
+    <div id="card" class="card" hidden>
+      <div id="cardWord" class="card-word"></div>
+      <div id="cardNotes" class="card-notes"></div>
+      <div id="cardMeta" class="card-meta"></div>
+      <div class="card-actions">
+        <button id="cardPlay" type="button">듣기</button>
+        <button id="cardReport" type="button">신고</button>
+        <button id="cardDelete" type="button" class="danger">지우기</button>
+      </div>
+    </div>
+
+    <!-- 처음 들어올 때: 브라우저는 클릭 전에는 소리를 낼 수 없으므로 입장 버튼이 그 역할을 한다 -->
+    <div id="enter" class="enter">
+      <div class="enter-box">
+        <p class="eyebrow">단어의 별자리 (가제)</p>
+        <h1>단어를 새기면<br>별자리가 돼요</h1>
+        <p class="lead">누군가 새긴 단어들이 멜로디가 되어<br>하나씩 울리는 작은 우주예요.<br>별은 하루가 지나면 사라져요.</p>
+        <button id="enterBtn" class="submit" type="button">우주에 들어가기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 단어 입력 -->
+  <form id="form" class="dock" autocomplete="off">
+    <div id="preview" class="preview" aria-hidden="true"></div>
+    <div class="dock-row">
+      <input id="word" type="text" inputmode="text" placeholder="단어를 입력하세요" aria-label="단어 (한글 최대 8글자)" spellcheck="false">
+      <button id="submit" class="submit" type="submit" disabled>새기기</button>
+    </div>
+    <p id="msg" class="msg" aria-live="polite">한글 단어를 최대 8글자까지 새길 수 있어요</p>
+  </form>
+
+  <!-- 개발용: 주소 끝에 ?dev=1 을 붙였을 때만 보인다 -->
+  <div id="dev" class="dev" hidden>
+    <b>개발용</b>
+    <button id="devFill" type="button">남의 별 샘플 채우기</button>
+    <button id="devAge" type="button">이 방 별 수명을 30분만 남기기</button>
+    <button id="devClear" type="button">이 방 전부 지우기</button>
+    <button id="devReports" type="button">내 신고 기록 지우기</button>
+    <span id="devInfo"></span>
+  </div>
+
+  <!-- 믹서 (테스트용, ?dev=1 일 때만): 값은 이 브라우저에 기억된다 -->
+  <div id="mixer" class="mixer" hidden>
+    <b>믹서</b>
+    <div id="mixRows" class="mix-rows"></div>
+    <div class="mix-foot">
+      <span id="chordInfo">현재 코드: —</span>
+      <button id="mixNext" type="button">코드 바로 넘기기</button>
+      <button id="mixReset" type="button">기본값</button>
+      <button id="mixCopy" type="button">값 복사</button>
+    </div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/hangul.js"></script>
+<script src="js/banned.js"></script>
+<script src="js/melody.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
