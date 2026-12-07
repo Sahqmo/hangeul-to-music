@@ -73,7 +73,7 @@ main { flex: 1; position: relative; min-height: 30rem; }
     linear-gradient(#060814, #0a1024);
   color: #eceff7; transition: background .6s;
 }
-.sky canvas { position: absolute; inset: 0; display: block; touch-action: manipulation; }
+#canvas { position: absolute; inset: 0; display: block; touch-action: manipulation; }
 
 .rooms { position: absolute; top: 0.75rem; left: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.375rem; z-index: 3; }
 .room {

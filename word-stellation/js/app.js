@@ -321,7 +321,7 @@
   /* ───────────── 개발용 (?dev=1) ───────────── */
   var SAMPLES = ['별빛', '바다', '고양이', '할머니', '사랑', '구름', '소나기', '햇살', '두근두근', '보라색', '한글', '여름밤', '라면', '우주', '첫눈', '다람쥐', '기억', '그리움', '노래', '아'];
   function updateDevInfo() {
-    $('devInfo').textContent = '이 방 ' + st.stars.length + '개 보임 · 신고로 숨김 ' + WS.store.hiddenCount(st.room.id) + '개 · 내 ID ' + WS.store.me();
+    $('devInfo').textContent = '이 방 ' + st.stars.length + '개 보임 · 신고로 숨김 ' + WS.store.hiddenCount(st.room.id) + '개 · 화면 품질 ' + WS.sky.quality().level + '단계' + (WS.sky.quality().locked ? '(고정)' : '') + ' · 내 ID ' + WS.store.me();
   }
   if (dev) {
     $('floatDev').hidden = false;
