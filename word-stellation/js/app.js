@@ -95,9 +95,9 @@
   function playStar(star) {
     stopCurrent();
     clearTimeout(st.loopTimer);
-    var id = star.id;
+    var id = star.id, gl = WS.melody.glyphs(star.word, star.notes);
     var h = WS.audio.playMelody(star.notes, st.room, {
-      onNote: function (i) { WS.sky.noteOn(id, i); },
+      onNote: function (i) { WS.sky.noteOn(id, i, gl[i]); },
       onEnd: function () {
         WS.sky.playEnd(id);
         if (st.playingId === id) { st.handle = null; st.playingId = null; }
@@ -164,6 +164,11 @@
     soundBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
   });
 
+  $('playingBtn').addEventListener('click', function () {     // 지금 울리는 별(없으면 다음 멜로디가 나오기 전까지 방금 울린 별)로 카메라를 옮긴다
+    var id = st.playingId || st.lastId;
+    if (!id || !WS.sky.focus(id)) say('아직 울린 별이 없어요');
+  });
+
   var howBtn = $('howBtn'), howBubble = $('howBubble');
   howBtn.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -186,6 +191,8 @@
     if (star.bright > 1) meta += ' · 같은 단어 ' + star.bright + '번';
     $('cardMeta').textContent = meta;
 
+    var actions = card.querySelector('.card-actions'), confirmBox = $('cardConfirm');
+    confirmBox.hidden = true; actions.hidden = false;         // 다른 별로 넘어오면 '정말 지울까요' 는 접는다
     var play = clearBtn($('cardPlay')), rep = clearBtn($('cardReport')), del = clearBtn($('cardDelete'));
     play.addEventListener('click', function () { playStar(star); });
     rep.hidden = mine;
@@ -197,13 +204,20 @@
       });
     });
     del.hidden = !(mine || dev);
-    del.addEventListener('click', function () {
-      if (!confirm('이 별자리를 지울까요?')) return;
+    del.addEventListener('click', function () {              // 알림 창 대신 말풍선 안에서 한 번 더 묻는다
+      actions.hidden = true; confirmBox.hidden = false; placeCard();
+    });
+    clearBtn($('cardNo')).addEventListener('click', function () { confirmBox.hidden = true; actions.hidden = false; placeCard(); });
+    clearBtn($('cardYes')).addEventListener('click', function () {
       WS.store.remove(st.room.id, star.id, dev).then(function () { hideCard(true); return refresh({}); });
     });
 
     card.hidden = false;                                      // 크기를 재려면 먼저 보여야 한다
-    var a = WS.sky.anchor(star.id);
+    placeCard();
+  }
+
+  function placeCard() {                                      // 말풍선을 별자리 위(자리가 없으면 아래)에 붙인다. 카메라가 움직이면 다시 부른다
+    var a = st.cardId && WS.sky.anchor(st.cardId);
     if (!a) { hideCard(true); return; }
     var w = card.offsetWidth, h = card.offsetHeight;
     var left = Math.min(Math.max(a.x - w / 2, 8), Math.max(8, a.w - w - 8));
@@ -236,6 +250,7 @@
         if (star) { clearTimeout(st.hideTimer); showCard(star); }
         else hideCard(false);
       },
+      onView: function () { if (dev) updateZoomInfo(); if (st.cardId && !card.hidden) placeCard(); },      // 확대·이동 중에는 말풍선이 별자리를 따라간다
       onSelect: function (star) {                             // 클릭(터치): 고정해서 보여 주고, 그 멜로디를 바로 들려 준다
         if (star) {
           WS.audio.unlock();
@@ -247,6 +262,7 @@
     var saved = null;
     try { saved = localStorage.getItem('word-stellation:v1:room'); } catch (e) {}
     switchRoom(saved);
+    updateZoomInfo();
   }
 
   /* ───────────── 단어 입력 ───────────── */
@@ -290,7 +306,7 @@
     var melody = WS.melody.build(word);
     if (!melody) return;
     var first = enter();                                      // 입력 버튼도 클릭이므로 여기서 소리를 켤 수 있다
-    WS.store.add(st.room.id, { word: word, notes: melody.notes, v: melody.v }).then(function (res) {
+    WS.store.add(st.room.id, { word: word, notes: melody.notes, v: melody.v, view: WS.sky.viewRect() }).then(function (res) {
       return refresh({}).then(function () {
         var star = starById(res.star.id);
         if (res.dup) { say('이미 새겨진 단어예요. 그 별이 더 밝아졌어요', 'ok'); WS.sky.flash(res.star.id); }
@@ -320,11 +336,17 @@
 
   /* ───────────── 개발용 (?dev=1) ───────────── */
   var SAMPLES = ['별빛', '바다', '고양이', '할머니', '사랑', '구름', '소나기', '햇살', '두근두근', '보라색', '한글', '여름밤', '라면', '우주', '첫눈', '다람쥐', '기억', '그리움', '노래', '아'];
+  function updateZoomInfo() {                                 // 개발용: 지금 확대 정도 (확대·이동할 때마다 갱신)
+    var el = $('devZoom'); if (!el || !dev) return;
+    var v = WS.sky.viewInfo();
+    el.textContent = '확대 ' + v.z.toFixed(2) + '배 (허용 ' + v.min.toFixed(2) + '~' + v.max.toFixed(1) + '배 · 같은 별이 겹쳐 보이지 않는 최소 ' + v.dupFree.toFixed(2) + '배)';
+  }
   function updateDevInfo() {
-    $('devInfo').textContent = '이 방 ' + st.stars.length + '개 보임 · 신고로 숨김 ' + WS.store.hiddenCount(st.room.id) + '개 · 화면 품질 ' + WS.sky.quality().level + '단계' + (WS.sky.quality().locked ? '(고정)' : '') + ' · 내 ID ' + WS.store.me();
+    $('devInfo').textContent = '이 방 ' + st.stars.length + '개 보임 · 신고로 숨김 ' + WS.store.hiddenCount(st.room.id) + '개 · 화면 품질 ' + WS.sky.quality().level + '단계' + (WS.sky.quality().locked ? '(고정)' : '') + ' · 그리기 ' + WS.sky.quality().fps + 'fps · 내 ID ' + WS.store.me();
   }
   if (dev) {
     $('floatDev').hidden = false;
+    setInterval(function () { if (st.room) updateDevInfo(); }, 1000);          // 그리기 fps 표시를 갱신
     var floatDev = $('floatDev'), devToggle = $('devToggle');      // 접고 펴기 (선택은 이 브라우저에 기억)
     function setDevOpen(open) {
       floatDev.classList.toggle('collapsed', !open);
@@ -336,12 +358,15 @@
     try { savedOpen = localStorage.getItem('word-stellation:v1:devOpen'); } catch (e) {}
     setDevOpen(savedOpen !== '0');
     devToggle.addEventListener('click', function () { setDevOpen(floatDev.classList.contains('collapsed')); });
-    $('devFill').addEventListener('click', function () {
+    $('devFill').addEventListener('click', function () {            // 샘플은 보이는 곳이 아니라 하늘 전체(가로 3 × 세로 5, 도넛이라 가장자리 제한 없음)에 흩뿌린다
       var chain = Promise.resolve();
       SAMPLES.forEach(function (w) {
-        chain = chain.then(function () { var m = WS.melody.build(w); return WS.store.add(st.room.id, { word: w, notes: m.notes, v: m.v, by: 'sample' }); });
+        chain = chain.then(function () { var m = WS.melody.build(w); return WS.store.add(st.room.id, { word: w, notes: m.notes, v: m.v, by: 'sample', view: { x0: 0, x1: C.WORLD_X, y0: 0, y1: C.WORLD_Y } }); });
       });
       chain.then(function () { return refresh({}); });
+    });
+    $('devUnfill').addEventListener('click', function () {
+      WS.store.clearSamples(st.room.id).then(function (n) { hideCard(true); say('샘플 별 ' + n + '개를 지웠어요', 'ok'); return refresh({}); });
     });
     $('devAge').addEventListener('click', function () { WS.store.devExpire(st.room.id, 30 * 60 * 1000).then(function () { return refresh({}); }); });
     $('devClear').addEventListener('click', function () {

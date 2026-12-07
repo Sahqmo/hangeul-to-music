@@ -5,7 +5,7 @@
  *
  * 별 하나의 모양
  *   { id, word, notes: [{ d, l }], v: 멜로디 규칙 버전,
- *     x, y: 하늘 위 위치 (0~1),  born, expires: 새긴 시각·사라질 시각 (ms),
+ *     x, y: 하늘 위 위치 (세계 좌표 x 0~WORLD_X, y 0~WORLD_Y. 하늘은 가로 3 × 세로 5 화면 크기의 도넛이고 처음 화면 한 장이 0~1. 새기는 사람이 보고 있는 범위 안에 놓인다),  born, expires: 새긴 시각·사라질 시각 (ms),
  *     bright: 1~MAX_BRIGHT (같은 단어를 또 새기면 오른다),  reports: 신고 수,  by: 새긴 사람 (이 브라우저의 익명 ID) }
  *
  * 서버가 생기면 '만료 정리', '방 정원 넘으면 오래된 별 지우기', '자리 정하기(pickSpot)', '신고 쌓기' 는 서버가 맡는다.
@@ -28,13 +28,18 @@
   function alive(arr) { var now = Date.now(); return arr.filter(function (s) { return s.expires > now; }); }
   function visible(s) { return (s.reports || 0) < C.REPORT_HIDE; }
 
-  /* 새 별의 자리: 후보를 여럿 뽑아 기존 별들과 가장 멀리 떨어진 곳을 고른다 (화면 비율을 16:9 로 보고 거리를 잰다) */
-  function pickSpot(stars) {
-    var best = null, bestD = -1;
-    for (var i = 0; i < 28; i++) {
-      var c = { x: 0.08 + Math.random() * 0.84, y: 0.12 + Math.random() * 0.76 }, d = Infinity;
+  /* 새 별의 자리: view(지금 보이는 범위, 세계 좌표 {x0,x1,y0,y1}) 안에서 후보를 여럿 뽑아 기존 별들과 가장 멀리 떨어진 곳을 고른다
+   * (화면 비율을 16:9 로 보고 거리를 잰다). view 가 없으면 처음 화면 한 장 안에서 */
+  var HOME_VIEW = { x0: 0.08, x1: 0.92, y0: 0.12, y1: 0.88 };
+  var WX = C.WORLD_X || 3, WY = C.WORLD_Y || 5;                // 하늘은 가로 WX × 세로 WY 화면 크기의 도넛이다 (가장자리는 반대편과 이어진다)
+  function wrap(a, P) { return ((a % P) + P) % P; }
+  function around(d, P) { d = Math.abs(d) % P; return Math.min(d, P - d); }       // 도넛 위에서 가까운 쪽으로 잰 차이
+  function pickSpot(stars, view) {
+    var v = view && isFinite(view.x0 + view.x1 + view.y0 + view.y1) ? view : HOME_VIEW, best = null, bestD = -1;
+    for (var i = 0; i < 40; i++) {
+      var c = { x: wrap(v.x0 + Math.random() * (v.x1 - v.x0), WX), y: wrap(v.y0 + Math.random() * (v.y1 - v.y0), WY) }, d = Infinity;      // view 는 한 바퀴를 넘을 수 있어서 감아서 쓴다
       for (var j = 0; j < stars.length; j++) {
-        var dx = (stars[j].x - c.x) * 16, dy = (stars[j].y - c.y) * 9;
+        var dx = around(stars[j].x - c.x, WX) * 16, dy = around(stars[j].y - c.y, WY) * 9;
         d = Math.min(d, dx * dx + dy * dy);
       }
       if (d > bestD) { bestD = d; best = c; }
@@ -62,7 +67,7 @@
         save('stars:' + roomId, arr);
         return Promise.resolve({ star: dup, dup: true });
       }
-      var spot = pickSpot(arr.filter(visible));
+      var spot = pickSpot(arr.filter(visible), data.view);        // data.view: 새기는 사람 화면에 지금 보이는 범위 (그 안에만 놓인다)
       var star = {
         id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 7),
         word: data.word, notes: data.notes, v: data.v,
@@ -99,6 +104,12 @@
 
     /* 개발용 */
     clearRoom: function (roomId) { save('stars:' + roomId, []); return Promise.resolve(); },
+    clearSamples: function (roomId) {                        // 개발용 '남의 별 샘플 채우기'로 넣은 별(by: 'sample')만 지운다
+      var arr = readRoom(roomId), n = arr.length;
+      arr = arr.filter(function (s) { return s.by !== 'sample'; });
+      save('stars:' + roomId, arr);
+      return Promise.resolve(n - arr.length);
+    },
     clearReported: function () { save('reported', []); },
     devExpire: function (roomId, remainingMs) {              // 모든 별의 남은 수명을 이만큼으로 (흐려지는 모습 확인용)
       var arr = readRoom(roomId), t = Date.now() + remainingMs;

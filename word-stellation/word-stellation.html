@@ -38,6 +38,7 @@
     <div id="rooms" class="rooms" role="tablist" aria-label="우주 고르기"></div>
 
     <div class="tools">
+      <button id="playingBtn" class="tool" type="button" title="지금 울리는 별(다음 멜로디가 나오기 전에는 방금 울린 별)로 이동하고 확대를 1배로 맞춰요">울리는 별로</button>
       <button id="soundBtn" class="tool" type="button" aria-pressed="false">소리 끄기</button>
       <div class="how-wrap">
         <button id="howBtn" class="tool round" type="button" aria-expanded="false" aria-controls="howBubble" aria-label="멜로디가 만들어지는 방법" title="멜로디가 만들어지는 방법">?</button>
@@ -53,6 +54,7 @@
           </div>
           <p class="how-p"><b>받침은 짧은 음</b>이에요. 글자 모양이 그대로 리듬이 돼요.</p>
           <p class="how-p">음이 4개보다 적으면 <b>모음도 음</b>이 되고(입을 크게 벌릴수록 높은 음), 그래도 모자라면 되풀이해요. 8개를 넘으면 고르게 8개만 뽑아요.</p>
+          <p class="how-p"><b>하늘은 움직일 수 있어요.</b> 휠로 확대·축소하고, 끌어서 옮겨요 (터치는 두 손가락). 새 별은 지금 보이는 곳에만 새겨져요.</p>
           <p class="how-p dim">별은 하루 동안 남았다가 사라져요. 같은 단어를 또 새기면 그 별이 더 밝아져요.</p>
         </div>
       </div>
@@ -70,6 +72,14 @@
         <button id="cardPlay" type="button">듣기</button>
         <button id="cardReport" type="button">신고</button>
         <button id="cardDelete" type="button" class="danger">지우기</button>
+      </div>
+      <!-- 지우기를 누르면 말풍선 안에서 한 번 더 묻는다 -->
+      <div id="cardConfirm" class="card-confirm" hidden>
+        <p>이 별자리를 정말 지울까요?</p>
+        <div class="card-actions">
+          <button id="cardYes" type="button" class="danger">지울게요</button>
+          <button id="cardNo" type="button">취소</button>
+        </div>
       </div>
     </div>
 
@@ -102,11 +112,13 @@
       <b>개발용</b>
       <div class="dev-row">
         <button id="devFill" type="button">남의 별 샘플 채우기</button>
+        <button id="devUnfill" type="button">남의 별 샘플 지우기</button>
         <button id="devAge" type="button">이 방 별 수명을 30분만 남기기</button>
         <button id="devClear" type="button">이 방 전부 지우기</button>
         <button id="devReports" type="button">내 신고 기록 지우기</button>
       </div>
       <span id="devInfo"></span>
+      <span id="devZoom" class="dev-zoom"></span>
     </div>
 
     <!-- 믹서 (테스트용): 값은 이 브라우저에 기억된다 -->

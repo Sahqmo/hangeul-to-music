@@ -14,7 +14,8 @@
  * 3. 음이 4개보다 적으면 모음도 음으로 넣는다 (입을 크게 벌릴수록 높은 음).
  *      ㅡ ㅜ ㅠ = 도 / ㅗ ㅛ ㅓ ㅕ ㅝ = 레 / ㅣ ㅢ ㅟ ㅚ = 미 / ㅐ ㅔ ㅒ ㅖ ㅙ ㅞ = 솔 / ㅏ ㅑ ㅘ = 라
  *    그래도 4개가 안 되면 처음부터 되풀이해서 채운다 (예: '아' → 도라도라).
- * 4. 음이 8개를 넘으면 처음~끝에서 고르게 8개를 뽑는다.
+ * 4. 음이 8개를 넘으면(받침까지 음이 되어 넘치는 경우) 받침 음을 빼고 초성만으로 만든다. 그래야 글자마다 음이 하나씩 있어 글자가 다 보인다.
+ *    (글자는 최대 8자라 초성만이면 8음을 넘지 않는다. 초성 음이 아닌 모음 글자만 있는 경우 등으로 그래도 넘치면 고르게 8개를 뽑는다.)
  *
  * 5. 저장되는 것은 '몇 번째 음인지'(0~4)뿐이고, 실제 높이는 재생할 때 바닥 화음에 맞춰 정해진다 (아래 SCALES).
  *    같은 별이 1도·4도·5도 위에서 각각 코드와 부딪히지 않는 음으로 울린다. 멜로디의 윤곽(오르내림)은 그대로다.
@@ -25,7 +26,7 @@
 (function (WS) {
   'use strict';
 
-  var MELODY_VERSION = 1, MIN_NOTES = 4, MAX_NOTES = 8;
+  var MELODY_VERSION = 2, MIN_NOTES = 4, MAX_NOTES = 8;
   var NAMES = ['도', '레', '미', '솔', '라'];
   /* 코드마다 그 코드의 근음으로 만든 메이저 펜타토닉을 쓴다 (으뜸음에서 올라간 반음 수, 낮은 음부터 5개).
    *   1도 : 도 레 미 솔 라   (C 펜타토닉)
@@ -62,19 +63,20 @@
     WS.hangul.chars(word).forEach(function (ch) {
       var d = WS.hangul.decompose(ch);
       if (!d) return;
+      /* t: 이 음에 띄울 글자 (글자의 첫 음에만. 받침·모음·되풀이 음은 null) */
       if (d.type === 'syl') {
-        var o = { d: consDegree(d.cho, false), l: 1 };
+        var o = { d: consDegree(d.cho, false), l: 1, t: ch };
         cons.push(o); full.push(o);
-        full.push({ d: VOWEL[d.jung], l: 1 });
+        full.push({ d: VOWEL[d.jung], l: 1, t: null });
         if (d.jong) {
-          var f = { d: consDegree(d.jong, true), l: 0.5 };
+          var f = { d: consDegree(d.jong, true), l: 0.5, t: null };
           cons.push(f); full.push(f);
         }
       } else if (d.type === 'con') {
-        var s = { d: consDegree(d.c, false), l: 1 };
+        var s = { d: consDegree(d.c, false), l: 1, t: ch };
         cons.push(s); full.push(s);
       } else {
-        full.push({ d: VOWEL[d.v], l: 1 });
+        full.push({ d: VOWEL[d.v], l: 1, t: ch });
       }
     });
     return { cons: cons, full: full };
@@ -86,8 +88,9 @@
     return out;
   }
 
-  function build(word) {
+  function analyze(word) {                                     // → { mode, notes: [{d, l, t}] }  (t = 그 음에 띄울 글자, 없으면 null)
     var ev = events(word), src = ev.cons, mode = 'consonant', notes;
+    if (src.length > MAX_NOTES) src = src.filter(function (n) { return n.t; });      // 넘치면 받침 음을 뺀다 (글자의 첫 음만 남는다)
     if (src.length < MIN_NOTES) { src = ev.full; mode = 'jamo'; }
     if (!src.length) return null;
     if (src.length > MAX_NOTES) notes = evenPick(src, MAX_NOTES);
@@ -95,9 +98,32 @@
     if (notes.length < MIN_NOTES) {
       mode = 'echo';
       var base = notes.slice();
-      while (notes.length < MIN_NOTES) notes.push(base[notes.length % base.length]);
+      while (notes.length < MIN_NOTES) { var e = base[notes.length % base.length]; notes.push({ d: e.d, l: e.l, t: null }); }
     }
-    return { v: MELODY_VERSION, mode: mode, notes: notes.map(function (n) { return { d: n.d, l: n.l }; }) };
+    return { mode: mode, notes: notes };
+  }
+
+  function build(word) {
+    var a = analyze(word);
+    if (!a) return null;
+    return { v: MELODY_VERSION, mode: a.mode, notes: a.notes.map(function (n) { return { d: n.d, l: n.l }; }) };
+  }
+
+  /* 연주할 때 각 음 위로 띄울 글자. 음마다 하나씩: 글자의 첫 음이면 그 글자, 받침이 음이 된 경우나
+   * 글자를 다 연주하고 남은 음이면 음표 기호를 무작위로. (모음이 따로 음이 된 경우도 음표)
+   * 저장된 별에는 음(d, l)만 있으므로 단어에서 다시 풀어 같은 음인지 확인한다. 달라졌으면(옛 규칙 등) 글자를 앞 음부터 차례로 넣는다. */
+  var MUSIC = ['♪', '♫', '♩', '♬'];
+  function glyphs(word, notes) {
+    var a = analyze(word), t = null, i;
+    if (a && a.notes.length === notes.length) {
+      t = a.notes.map(function (n) { return n.t; });
+      for (i = 0; i < notes.length; i++) if (a.notes[i].d !== notes[i].d || a.notes[i].l !== notes[i].l) { t = null; break; }
+    }
+    if (!t) {
+      var cs = WS.hangul.chars(word);
+      t = notes.map(function (n, k) { return k < cs.length ? cs[k] : null; });
+    }
+    return t.map(function (c) { return c || MUSIC[Math.floor(Math.random() * MUSIC.length)]; });
   }
 
   /* 몇 번째 음(0~4) → MIDI 번호. chord: 0=1도, 1=4도, 2=5도 (생략하면 1도).
@@ -105,5 +131,5 @@
   function midiOf(deg, root, chord) { return 60 + root - (root > 6 ? 12 : 0) + SCALES[chord || 0][deg]; }
   function scaleLabel(chord) { return SCALES[chord || 0].map(function (n) { return SOLFEGE[n]; }).join(' '); }
 
-  WS.melody = { build: build, midiOf: midiOf, scaleLabel: scaleLabel, NAMES: NAMES, VERSION: MELODY_VERSION, MIN: MIN_NOTES, MAX: MAX_NOTES };
+  WS.melody = { build: build, glyphs: glyphs, midiOf: midiOf, scaleLabel: scaleLabel, NAMES: NAMES, VERSION: MELODY_VERSION, MIN: MIN_NOTES, MAX: MAX_NOTES };
 })(window.WS);

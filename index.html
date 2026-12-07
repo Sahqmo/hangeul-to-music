@@ -102,6 +102,7 @@
     font-size: 54px; font-weight: 800; letter-spacing: .06em; color: #fff; user-select: none;
     background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
   }
+  .card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .card-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
   .card h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
   .card p { margin: 0; font-size: 14.5px; color: var(--text-2); }
@@ -152,6 +153,7 @@
   /* 프로젝트 목록 — 새 프로젝트는 여기에 한 항목만 추가하면 카드가 생긴다.
    *   name   : 이름                              href  : 들어가는 주소 (이 파일 기준 상대 경로)
    *   glyph  : 카드 위쪽에 크게 보일 글자(1~4자)    desc  : 한두 문장 설명
+   *   image  : (선택) 글자 대신 카드 위쪽을 채울 이미지 경로. 가로로 긴 그림이 알맞고(약 3:1), 화면 폭에 맞춰 잘려 보인다
    *   tags   : 작은 꼬리표들                       status: 상태 꼬리표 (예: '사용 가능', '준비 중'). 없으면 생략 */
   var PROJECTS = [
     {
@@ -174,6 +176,7 @@
       name: '단어의 별자리 (가제)',
       href: 'word-stellation/word-stellation.html',
       glyph: '별',
+      image: 'word-stellation/img/card.jpg',
       desc: '단어를 새기면 짧은 멜로디가 되어 하늘에 별자리로 남습니다. 모두의 별자리가 하나씩 차례로 울리고, 하루가 지나면 사라져요.',
       tags: ['멜로디', '펜타토닉', '별자리'],
       status: '제작 중'
@@ -191,7 +194,8 @@
     }
     PROJECTS.forEach(function (p) {
       var a = el('a', 'card'); a.href = p.href;
-      var art = el('div', 'card-art', p.glyph || p.name.charAt(0)); art.setAttribute('aria-hidden', 'true');
+      var art = el('div', 'card-art', p.image ? null : (p.glyph || p.name.charAt(0))); art.setAttribute('aria-hidden', 'true');
+      if (p.image) { var img = el('img'); img.src = p.image; img.alt = ''; img.loading = 'lazy'; img.onerror = function () { img.remove(); art.textContent = p.glyph || p.name.charAt(0); }; art.appendChild(img); }     // 이미지가 없으면 글자로
       a.appendChild(art); a.appendChild(el('span', 'go', '열기 →'));
       var body = el('div', 'card-body');
       body.appendChild(el('h2', null, p.name));

@@ -119,11 +119,18 @@
     if (c.state === 'suspended') c.resume();                  // 클릭 직후에는 아직 멈춰 있을 수 있다. 예약만 해 두면 깨어나는 즉시 울린다
     prune();
     var beat = 60 / room.bpm, t0 = c.currentTime + 0.1, at = 0, timers = [], cancelled = false;
-    var chord = pad.on ? pad.idx : 0;                         // 시작하는 순간의 바닥 코드에 맞는 음계로 (중간에 코드가 바뀌어도 이 멜로디는 그대로)
+    /* 음은 한꺼번에 예약해 두지 않고 울리기 직전(LOOKAHEAD 초 전)에 하나씩 예약한다.
+     * 그래야 멜로디가 울리는 도중에 바닥 코드가 바뀌어도, 그 뒤의 음들은 '몇 번째 음' 순서 그대로 새 코드의 음계(도레미솔라 → 도레파솔라 …)로 울려서 코드와 부딪히지 않는다.
+     * (이미 울린 음의 여운은 그대로 남는다) */
+    var LOOKAHEAD = 0.15;
     notes.forEach(function (n, i) {
       var last = i === notes.length - 1;
       var tt = t0 + at * beat;
-      bell(WS.melody.midiOf(n.d, room.root, chord), tt, last ? 5 : 3, 0.85);
+      timers.push(setTimeout(function () {
+        if (cancelled) return;
+        var chord = pad.on ? pad.idx : 0;                     // 지금 깔려 있는 바닥 코드 기준
+        bell(WS.melody.midiOf(n.d, room.root, chord), Math.max(tt, c.currentTime), last ? 5 : 3, 0.85);
+      }, Math.max(0, (tt - LOOKAHEAD - c.currentTime) * 1000)));
       timers.push(setTimeout(function () { if (!cancelled && cb && cb.onNote) cb.onNote(i); }, Math.max(0, (tt - c.currentTime) * 1000)));
       at += n.l;
     });
@@ -139,7 +146,7 @@
    * 방의 으뜸음 위에 1도 · 4도 · 5도 메이저 코드를 번갈아 흘려 둔다 (멜로디와 상관없이, 아주 작게).
    *   - 모양은 조금 펼친 '근음 · 5도 · 한 옥타브 위 3도' (1도라면 도 · 솔 · 높은 미).
    *   - 코드는 대략 mix.chordSec(기본 30초)마다 바뀐다 (±CHORD_JITTER). 1도로 돌아오는 일이 조금 더 잦다.
-   *   - 4도·5도는 항상 한 옥타브 낮게 깔린다 (높게 하면 덜 편안해서).
+   *   - 4도·5도는 1도보다 한 옥타브 낮게 깔린다 (높게 하면 덜 편안해서). 근음이 C3 보다 높아지는 코드는 한 옥타브 더 내린다 (BASE_MAX).
    *   - 멜로디의 음계도 코드에 맞춰 바뀐다 (melody.js 의 SCALES: 1도 도레미솔라 / 4도 도레파솔라 / 5도 레미솔라시).
    *   - 코드가 바뀔 때는 새 코드가 스며들고 이전 코드가 사라지는 크로스페이드.
    *   - 방(서버)을 옮길 때만 같은 코드의 세 소리가 새 방의 으뜸음으로 미끄러지듯 옮겨 간다 (슬라이드).
@@ -149,7 +156,11 @@
   var pad = { on: false, room: null, idx: 0, cur: null, timer: 0 };
   var SLIDE = 1.2;                                             // 방을 옮길 때 음이 미끄러지는 빠르기 (시간 상수, 초. 클수록 느리게)
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  function chordBase() { return WS.melody.midiOf(0, pad.room.root) - 12 + CHORDS[pad.idx].off - (pad.idx ? 12 : 0); }   // 멜로디의 도보다 한 옥타브 아래가 기준. 4도·5도는 거기서 또 한 옥타브 아래
+  var BASE_MAX = 48;                                           // 근음이 이보다 높으면(C3 초과) 한 옥타브 내린다
+  function chordBase() {                                       // 멜로디의 도보다 한 옥타브 아래가 기준. 4도·5도는 거기서 또 한 옥타브 아래
+    var b = WS.melody.midiOf(0, pad.room.root) - 12 + CHORDS[pad.idx].off - (pad.idx ? 12 : 0);
+    return b > BASE_MAX ? b - 12 : b;
+  }
 
   function buildChord(c, base) {
     var lvl = CFG.PAD_VOLUME, src = [], tones = [];
