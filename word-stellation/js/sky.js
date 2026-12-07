@@ -18,6 +18,7 @@
   var items = [], byId = {}, bg = [];
   var hoverId = null, pinnedId = null, cb = {};
   var spriteCool = null, spriteWarm = null, hue = 215, scale = 1;
+  var inset = { top: 0, bottom: 0 };                          // 화면 위·아래에 떠 있는 것들(방 이름, 입력창)에 가리지 않도록 별을 두지 않는 띠 (px)
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -56,10 +57,12 @@
 
   function layout() {
     scale = clamp(W / 1100, 0.7, 1.15);
+    var top = inset.top, usable = Math.max(1, H - inset.top - inset.bottom);     // 별의 y(0~1)는 이 '쓸 수 있는 띠' 안의 비율
     items.forEach(function (it) {
       var hw = it.hw * scale, hh = it.hh * scale;
+      var lo = top + hh + 6, hi = Math.max(lo, H - inset.bottom - hh - 6);
       it.cx = clamp(it.star.x * W, hw + 14, Math.max(hw + 14, W - hw - 14));
-      it.cy = clamp(it.star.y * H, hh + 14, Math.max(hh + 14, H - hh - 14));
+      it.cy = clamp(top + it.star.y * usable, lo, hi);
     });
   }
 
@@ -224,10 +227,11 @@
     it.pts.forEach(function (p, i) { it.litAt[i] = now + i * 70; });
   }
   function setPinned(id) { pinnedId = id; }
+  function setInsets(top, bottom) { inset.top = top; inset.bottom = bottom; layout(); }
   function anchor(id) {                                       // 말풍선을 붙일 위치 (캔버스 안 좌표)
     var it = byId[id]; if (!it) return null;
     return { x: it.cx, top: it.cy - it.hh * scale, bottom: it.cy + it.hh * scale, w: W, h: H };
   }
 
-  WS.sky = { init: init, setRoom: setRoom, setStars: setStars, noteOn: noteOn, playBegin: playBegin, playEnd: playEnd, flash: flash, setPinned: setPinned, anchor: anchor };
+  WS.sky = { init: init, setRoom: setRoom, setStars: setStars, noteOn: noteOn, playBegin: playBegin, playEnd: playEnd, flash: flash, setPinned: setPinned, setInsets: setInsets, anchor: anchor };
 })(window.WS);

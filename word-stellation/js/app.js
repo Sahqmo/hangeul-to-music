@@ -324,7 +324,18 @@
     $('devInfo').textContent = '이 방 ' + st.stars.length + '개 보임 · 신고로 숨김 ' + WS.store.hiddenCount(st.room.id) + '개 · 내 ID ' + WS.store.me();
   }
   if (dev) {
-    $('dev').hidden = false;
+    $('floatDev').hidden = false;
+    var floatDev = $('floatDev'), devToggle = $('devToggle');      // 접고 펴기 (선택은 이 브라우저에 기억)
+    function setDevOpen(open) {
+      floatDev.classList.toggle('collapsed', !open);
+      devToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      devToggle.textContent = open ? '개발용 접기 ▾' : '개발용 펴기 ▸';
+      try { localStorage.setItem('word-stellation:v1:devOpen', open ? '1' : '0'); } catch (e) {}
+    }
+    var savedOpen = null;
+    try { savedOpen = localStorage.getItem('word-stellation:v1:devOpen'); } catch (e) {}
+    setDevOpen(savedOpen !== '0');
+    devToggle.addEventListener('click', function () { setDevOpen(floatDev.classList.contains('collapsed')); });
     $('devFill').addEventListener('click', function () {
       var chain = Promise.resolve();
       SAMPLES.forEach(function (w) {
@@ -347,7 +358,6 @@
       ['chordSec', '코드 간격(초)', 5, 90, 1, 0]
     ];
     var mixEl = $('mixer'), rowsEl = $('mixRows'), sliders = [];
-    mixEl.hidden = false;
     MIX_ROWS.forEach(function (r) {
       var row = document.createElement('label'), name = document.createElement('span'), rng = document.createElement('input'), out = document.createElement('output');
       row.className = 'mix-row'; name.textContent = r[1];
@@ -369,8 +379,16 @@
     setInterval(function () { $('chordInfo').textContent = '현재 코드: ' + (WS.audio.padInfo() || '—'); }, 400);
   }
 
+  /* ───────────── 하늘이 화면 전체라서, 떠 있는 것들에 가리지 않게 별을 둘 띠를 알려 준다 ───────────── */
+  function updateInsets() {
+    WS.sky.setInsets(roomsEl.offsetTop + roomsEl.offsetHeight + 36, form.offsetHeight + 36);
+  }
+  if (window.ResizeObserver) new ResizeObserver(updateInsets).observe(form);
+  window.addEventListener('resize', updateInsets);
+
   /* ───────────── 시작 ───────────── */
   WS.store.subscribe(function () { if (st.room) refresh({}); });   // 다른 탭에서 바뀌면 따라간다
   setInterval(function () { if (st.room && !document.hidden) refresh({}); }, 60000);   // 만료된 별 정리와 남은 시간 갱신
   ready();
+  updateInsets();
 })(window.WS);

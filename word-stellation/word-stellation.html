@@ -94,25 +94,32 @@
     <p id="msg" class="msg" aria-live="polite">한글 단어를 최대 8글자까지 새길 수 있어요</p>
   </form>
 
-  <!-- 개발용: 주소 끝에 ?dev=1 을 붙였을 때만 보인다 -->
-  <div id="dev" class="dev" hidden>
-    <b>개발용</b>
-    <button id="devFill" type="button">남의 별 샘플 채우기</button>
-    <button id="devAge" type="button">이 방 별 수명을 30분만 남기기</button>
-    <button id="devClear" type="button">이 방 전부 지우기</button>
-    <button id="devReports" type="button">내 신고 기록 지우기</button>
-    <span id="devInfo"></span>
-  </div>
+  <!-- 개발용 박스들: 주소 끝에 ?dev=1 을 붙였을 때만 보인다. 아래 오른쪽에 떠 있다 -->
+  <div id="floatDev" class="float-dev" hidden>
+    <button id="devToggle" class="dev-toggle" type="button" aria-expanded="true" aria-controls="devBody">개발용 접기 ▾</button>
+    <div id="devBody" class="dev-body">
+    <div id="dev" class="dev">
+      <b>개발용</b>
+      <div class="dev-row">
+        <button id="devFill" type="button">남의 별 샘플 채우기</button>
+        <button id="devAge" type="button">이 방 별 수명을 30분만 남기기</button>
+        <button id="devClear" type="button">이 방 전부 지우기</button>
+        <button id="devReports" type="button">내 신고 기록 지우기</button>
+      </div>
+      <span id="devInfo"></span>
+    </div>
 
-  <!-- 믹서 (테스트용, ?dev=1 일 때만): 값은 이 브라우저에 기억된다 -->
-  <div id="mixer" class="mixer" hidden>
-    <b>믹서</b>
-    <div id="mixRows" class="mix-rows"></div>
-    <div class="mix-foot">
-      <span id="chordInfo">현재 코드: —</span>
-      <button id="mixNext" type="button">코드 바로 넘기기</button>
-      <button id="mixReset" type="button">기본값</button>
-      <button id="mixCopy" type="button">값 복사</button>
+    <!-- 믹서 (테스트용): 값은 이 브라우저에 기억된다 -->
+    <div id="mixer" class="mixer">
+      <b>믹서</b>
+      <div id="mixRows" class="mix-rows"></div>
+      <div class="mix-foot">
+        <span id="chordInfo">현재 코드: —</span>
+        <button id="mixNext" type="button">코드 바로 넘기기</button>
+        <button id="mixReset" type="button">기본값</button>
+        <button id="mixCopy" type="button">값 복사</button>
+      </div>
+    </div>
     </div>
   </div>
 </main>
